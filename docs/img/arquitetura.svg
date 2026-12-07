@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1030" viewBox="0 0 1200 1030" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Espectro em Dados — arquitetura do projeto</title>
+  <desc>Fluxo do projeto: APIs do IBGE, extração em Python, Volume no Unity Catalog, camadas Bronze, Silver e Gold no Databricks Free Edition e próximas etapas (Delta, Governança, Dashboard e README).</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1120"/>
+      <stop offset="1" stop-color="#131C31"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E293B"/>
+      <stop offset="1" stop-color="#172033"/>
+    </linearGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B8692E"/><stop offset="1" stop-color="#E09A5B"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8E99A8"/><stop offset="1" stop-color="#DDE3EA"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C9961A"/><stop offset="1" stop-color="#F5CF5B"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0F9F8F"/><stop offset="1" stop-color="#5EEAD4"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#7DB4FF"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#C4B5FD"/>
+    </linearGradient>
+    <marker id="seta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/>
+    </marker>
+    <filter id="sombra" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Fundo -->
+  <rect width="1200" height="1030" rx="22" fill="url(#bg)"/>
+
+  <!-- Cabeçalho -->
+  <circle cx="52" cy="52" r="7" fill="url(#bronze)"/>
+  <circle cx="72" cy="52" r="7" fill="url(#silver)"/>
+  <circle cx="92" cy="52" r="7" fill="url(#gold)"/>
+  <text x="112" y="62" font-size="32" font-weight="700" fill="#F8FAFC">Espectro em Dados</text>
+  <text x="40" y="96" font-size="15" fill="#94A3B8">Prevalência do Transtorno do Espectro Autista (TEA) no Brasil · Censo Demográfico 2022 (IBGE) · arquitetura medalhão no Databricks</text>
+  <rect x="938" y="34" width="222" height="30" rx="15" fill="#1E293B" stroke="#334155"/>
+  <text x="1049" y="54" font-size="12.5" font-weight="600" fill="#CBD5E1" text-anchor="middle">SQL-first · Databricks Free Edition</text>
+
+  <!-- ============ LINHA 1: Fonte e Extração ============ -->
+  <!-- Fonte IBGE -->
+  <g filter="url(#sombra)">
+    <rect x="40" y="130" width="500" height="185" rx="14" fill="url(#card)" stroke="#2B3A55"/>
+  </g>
+  <rect x="40" y="130" width="500" height="6" rx="3" fill="url(#blue)"/>
+  <text x="62" y="164" font-size="12.5" font-weight="700" fill="#7DB4FF" letter-spacing="1.2">FONTE · IBGE</text>
+  <text x="62" y="193" font-size="18" font-weight="700" fill="#F8FAFC">Censo Demográfico 2022</text>
+  <text x="62" y="221" font-size="13.5" fill="#CBD5E1">Pessoas com Deficiência e Pessoas com TEA —</text>
+  <text x="62" y="243" font-size="13.5" fill="#CBD5E1">resultados preliminares da amostra</text>
+  <text x="62" y="269" font-size="13.5" fill="#CBD5E1"><tspan font-weight="700" fill="#E2E8F0">API SIDRA:</tspan> tabelas 10145 a 10151 e 10153</text>
+  <text x="62" y="291" font-size="13.5" fill="#CBD5E1"><tspan font-weight="700" fill="#E2E8F0">API de Localidades:</tspan> 5.571 municípios</text>
+
+  <!-- seta Fonte -> Extração -->
+  <line x1="548" y1="222" x2="650" y2="222" stroke="#94A3B8" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="599" y="212" font-size="11.5" fill="#94A3B8" text-anchor="middle" font-style="italic">HTTP/JSON</text>
+
+  <!-- Extração -->
+  <g filter="url(#sombra)">
+    <rect x="660" y="130" width="500" height="185" rx="14" fill="url(#card)" stroke="#2B3A55"/>
+  </g>
+  <rect x="660" y="130" width="500" height="6" rx="3" fill="url(#violet)"/>
+  <text x="682" y="164" font-size="12.5" font-weight="700" fill="#C4B5FD" letter-spacing="1.2">ETAPA 1 · EXTRAÇÃO LOCAL</text>
+  <rect x="1046" y="148" width="96" height="22" rx="11" fill="#064E3B" stroke="#10B981"/>
+  <text x="1094" y="163" font-size="11.5" font-weight="600" fill="#6EE7B7" text-anchor="middle">✓ concluída</text>
+  <text x="682" y="193" font-size="18" font-weight="700" fill="#F8FAFC">Python · extrair_sidra.py</text>
+  <text x="682" y="221" font-size="13.5" fill="#CBD5E1">só biblioteca padrão (urllib + csv)</text>
+  <text x="682" y="243" font-size="13.5" fill="#CBD5E1">fatiamento por região (limite de 100 mil valores)</text>
+  <text x="682" y="269" font-size="13.5" fill="#CBD5E1"><tspan font-weight="700" fill="#E2E8F0">data/raw/</tspan> → 11 CSV · ~25 MB</text>
+  <text x="682" y="291" font-size="13.5" fill="#CBD5E1">dado cru, sem nenhum tratamento</text>
+
+  <!-- conector Extração -> Volume -->
+  <path d="M910,315 V342 H187 V433" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="548" y="335" font-size="11.5" fill="#94A3B8" text-anchor="middle" font-style="italic">upload via Databricks CLI</text>
+
+  <!-- ============ LINHA 2: Databricks ============ -->
+  <rect x="40" y="375" width="1120" height="380" rx="18" fill="#0E1628" stroke="#FF5A36" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="64" y="406" font-size="12.5" font-weight="700" fill="#FF7A59" letter-spacing="1.5">DATABRICKS FREE EDITION · UNITY CATALOG</text>
+  <text x="1136" y="406" font-size="12.5" fill="#94A3B8" text-anchor="end">catálogo <tspan font-weight="700" fill="#E2E8F0">espectro</tspan> · schemas bronze / silver / gold</text>
+
+  <!-- Volume -->
+  <g filter="url(#sombra)">
+    <rect x="65" y="435" width="245" height="225" rx="14" fill="url(#card)" stroke="#2B3A55"/>
+  </g>
+  <rect x="65" y="435" width="245" height="6" rx="3" fill="url(#teal)"/>
+  <text x="83" y="469" font-size="12" font-weight="700" fill="#5EEAD4" letter-spacing="1.1">VOLUME</text>
+  <text x="83" y="497" font-size="17" font-weight="700" fill="#F8FAFC">raw_files</text>
+  <text x="83" y="525" font-size="13" fill="#CBD5E1" font-family="Consolas, 'Courier New', monospace">/Volumes/espectro/</text>
+  <text x="83" y="547" font-size="13" fill="#CBD5E1" font-family="Consolas, 'Courier New', monospace">bronze/raw_files/</text>
+  <text x="83" y="573" font-size="13" fill="#CBD5E1">sidra/ · localidades/</text>
+  <text x="83" y="595" font-size="13" fill="#CBD5E1">arquivos CSV crus,</text>
+  <text x="83" y="617" font-size="13" fill="#CBD5E1">governados pelo UC</text>
+
+  <line x1="312" y1="547" x2="336" y2="547" stroke="#94A3B8" stroke-width="2" marker-end="url(#seta)"/>
+
+  <!-- Bronze -->
+  <g filter="url(#sombra)">
+    <rect x="340" y="435" width="245" height="225" rx="14" fill="url(#card)" stroke="#2B3A55"/>
+  </g>
+  <rect x="340" y="435" width="245" height="6" rx="3" fill="url(#bronze)"/>
+  <text x="358" y="469" font-size="12" font-weight="700" fill="#E09A5B" letter-spacing="1.1">ETAPA 2 · BRONZE</text>
+  <text x="567" y="469" font-size="14" font-weight="700" fill="#6EE7B7" text-anchor="end">✓</text>
+  <text x="358" y="497" font-size="17" font-weight="700" fill="#F8FAFC">11 tabelas Delta</text>
+  <text x="358" y="525" font-size="13" fill="#CBD5E1">colunas STRING (fiel à fonte)</text>
+  <text x="358" y="547" font-size="13" fill="#CBD5E1">+ _source_file, _ingested_at</text>
+  <text x="358" y="573" font-size="13" fill="#CBD5E1"><tspan font-weight="700" fill="#E2E8F0">read_files</tspan> + CTAS</text>
+  <text x="358" y="595" font-size="13" fill="#CBD5E1"><tspan font-weight="700" fill="#E2E8F0">COPY INTO</tspan> (idempotente)</text>
+  <text x="358" y="617" font-size="13" fill="#CBD5E1">validação de contagens</text>
+
+  <line x1="587" y1="547" x2="611" y2="547" stroke="#94A3B8" stroke-width="2" marker-end="url(#seta)"/>
+
+  <!-- Silver -->
+  <g filter="url(#sombra)">
+    <rect x="615" y="435" width="245" height="225" rx="14" fill="url(#card)" stroke="#2B3A55"/>
+  </g>
+  <rect x="615" y="435" width="245" height="6" rx="3" fill="url(#silver)"/>
+  <text x="633" y="469" font-size="12" font-weight="700" fill="#DDE3EA" letter-spacing="1.1">ETAPA 3 · SILVER</text>
+  <text x="842" y="469" font-size="14" font-weight="700" fill="#6EE7B7" text-anchor="end">✓</text>
+  <text x="633" y="497" font-size="17" font-weight="700" fill="#F8FAFC">2 dimensões + 10 fatos</text>
+  <text x="633" y="525" font-size="13" fill="#CBD5E1">3 SQL UDFs (símbolos do IBGE)</text>
+  <text x="633" y="547" font-size="13" fill="#CBD5E1">tipagem · pivot · snake_case</text>
+  <text x="633" y="573" font-size="13" fill="#CBD5E1">deduplicação com <tspan font-weight="700" fill="#E2E8F0">QUALIFY</tspan></text>
+  <text x="633" y="595" font-size="13" fill="#CBD5E1"><tspan font-weight="700" fill="#E2E8F0">COMMENT ON</tspan> · PK informativa</text>
+  <text x="633" y="617" font-size="13" fill="#CBD5E1">6 testes de qualidade</text>
+
+  <line x1="862" y1="547" x2="886" y2="547" stroke="#94A3B8" stroke-width="2" marker-end="url(#seta)"/>
+
+  <!-- Gold -->
+  <g filter="url(#sombra)">
+    <rect x="890" y="435" width="245" height="225" rx="14" fill="url(#card)" stroke="#2B3A55"/>
+  </g>
+  <rect x="890" y="435" width="245" height="6" rx="3" fill="url(#gold)"/>
+  <text x="908" y="469" font-size="12" font-weight="700" fill="#F5CF5B" letter-spacing="1.1">ETAPA 4 · GOLD</text>
+  <text x="1117" y="469" font-size="14" font-weight="700" fill="#6EE7B7" text-anchor="end">✓</text>
+  <text x="908" y="497" font-size="17" font-weight="700" fill="#F8FAFC">11 tabelas analíticas</text>
+  <text x="908" y="525" font-size="13" fill="#CBD5E1">prevalência Brasil, UF, município</text>
+  <text x="908" y="547" font-size="13" fill="#CBD5E1">rankings com <tspan font-weight="700" fill="#E2E8F0">window functions</tspan></text>
+  <text x="908" y="573" font-size="13" fill="#CBD5E1">pirâmide etária · cor ou raça</text>
+  <text x="908" y="595" font-size="13" fill="#CBD5E1">escolarização e instrução</text>
+  <text x="908" y="617" font-size="13" fill="#CBD5E1">KPIs para o dashboard</text>
+
+  <!-- Faixas transversais -->
+  <rect x="65" y="680" width="520" height="50" rx="12" fill="#13203A" stroke="#2B3A55"/>
+  <text x="85" y="710" font-size="13" fill="#CBD5E1"><tspan font-weight="700" fill="#7DB4FF">Delta Lake</tspan>  ·  transações ACID · histórico de versões · time travel</text>
+  <rect x="615" y="680" width="520" height="50" rx="12" fill="#13203A" stroke="#2B3A55"/>
+  <text x="635" y="710" font-size="13" fill="#CBD5E1"><tspan font-weight="700" fill="#FF7A59">Unity Catalog</tspan>  ·  namespace de 3 níveis · comentários · PK · permissões</text>
+
+  <!-- seta Gold/Databricks -> Dashboard -->
+  <line x1="743" y1="757" x2="743" y2="808" stroke="#94A3B8" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="753" y="788" font-size="11.5" fill="#94A3B8" font-style="italic">consome a Gold</text>
+
+  <!-- ============ LINHA 3: Próximas etapas ============ -->
+  <text x="40" y="792" font-size="12.5" font-weight="700" fill="#94A3B8" letter-spacing="2">PRÓXIMAS ETAPAS</text>
+
+  <!-- Etapa 5 -->
+  <rect x="40" y="812" width="260" height="130" rx="14" fill="#111A2C" stroke="#475569" stroke-dasharray="6 5"/>
+  <text x="58" y="844" font-size="12" font-weight="700" fill="#7DB4FF" letter-spacing="0.8">ETAPA 5 · DELTA NA PRÁTICA</text>
+  <text x="58" y="870" font-size="15.5" font-weight="700" fill="#E2E8F0">Histórico e recuperação</text>
+  <text x="58" y="896" font-size="12.5" fill="#94A3B8">DESCRIBE HISTORY · VERSION AS OF</text>
+  <text x="58" y="918" font-size="12.5" fill="#94A3B8">RESTORE · DEEP / SHALLOW CLONE</text>
+
+  <!-- Etapa 6 -->
+  <rect x="326.7" y="812" width="260" height="130" rx="14" fill="#111A2C" stroke="#475569" stroke-dasharray="6 5"/>
+  <text x="344.7" y="844" font-size="12" font-weight="700" fill="#FF7A59" letter-spacing="0.8">ETAPA 6 · GOVERNANÇA</text>
+  <text x="344.7" y="870" font-size="15.5" font-weight="700" fill="#E2E8F0">Acesso e catalogação</text>
+  <text x="344.7" y="896" font-size="12.5" fill="#94A3B8">tags · view agregada para compartilhar</text>
+  <text x="344.7" y="918" font-size="12.5" fill="#94A3B8">dynamic view · GRANTs</text>
+
+  <!-- Etapa 7 -->
+  <rect x="613.3" y="812" width="260" height="130" rx="14" fill="#111A2C" stroke="#475569" stroke-dasharray="6 5"/>
+  <text x="631.3" y="844" font-size="12" font-weight="700" fill="#F5CF5B" letter-spacing="0.8">ETAPA 7 · AI/BI DASHBOARD</text>
+  <text x="631.3" y="870" font-size="15.5" font-weight="700" fill="#E2E8F0">Panorama · Perfil · Educação</text>
+  <text x="631.3" y="896" font-size="12.5" fill="#94A3B8">KPIs · mapa por UF · pirâmide</text>
+  <text x="631.3" y="918" font-size="12.5" fill="#94A3B8">filtros por UF, região e porte</text>
+
+  <!-- Etapa 8 -->
+  <rect x="900" y="812" width="260" height="130" rx="14" fill="#1A1A0F" stroke="#D9A21B" stroke-opacity="0.8" stroke-dasharray="6 5"/>
+  <text x="918" y="844" font-size="12" font-weight="700" fill="#FBBF24" letter-spacing="0.8">ETAPA 8 · README</text>
+  <rect x="1046" y="830" width="100" height="22" rx="11" fill="#422006" stroke="#F59E0B"/>
+  <text x="1096" y="845" font-size="11.5" font-weight="600" fill="#FCD34D" text-anchor="middle">em andamento</text>
+  <text x="918" y="870" font-size="15.5" font-weight="700" fill="#E2E8F0">Portfólio</text>
+  <text x="918" y="896" font-size="12.5" fill="#94A3B8">achados · limitações</text>
+  <text x="918" y="918" font-size="12.5" fill="#94A3B8">diagrama · aprendizados</text>
+
+  <!-- Legenda -->
+  <line x1="40" y1="968" x2="1160" y2="968" stroke="#1F2A40"/>
+  <text x="40" y="997" font-size="14" font-weight="700" fill="#6EE7B7">✓</text>
+  <text x="58" y="997" font-size="12.5" fill="#94A3B8">concluída</text>
+  <rect x="140" y="984" width="34" height="18" rx="6" fill="none" stroke="#475569" stroke-dasharray="5 4"/>
+  <text x="182" y="997" font-size="12.5" fill="#94A3B8">planejada</text>
+  <rect x="262" y="984" width="34" height="18" rx="6" fill="none" stroke="#D9A21B" stroke-dasharray="5 4"/>
+  <text x="304" y="997" font-size="12.5" fill="#94A3B8">em andamento</text>
+  <text x="1160" y="997" font-size="12.5" fill="#64748B" text-anchor="end">Fonte dos dados: IBGE — Censo Demográfico 2022 (SIDRA)</text>
+</svg>
