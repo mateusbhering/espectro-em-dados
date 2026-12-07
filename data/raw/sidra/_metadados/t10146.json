@@ -1,0 +1,170 @@
+{
+  "id": 10146,
+  "nome": "Estudantes de 6 anos ou mais de idade, total e diagnosticados com autismo, por curso que frequentavam e grupo de idade",
+  "URL": "https://sidra.ibge.gov.br/tabela/10146",
+  "pesquisa": "Censo Demográfico",
+  "assunto": "Educação",
+  "periodicidade": {
+    "frequencia": "anual",
+    "inicio": 2022,
+    "fim": 2022
+  },
+  "nivelTerritorial": {
+    "Administrativo": [
+      "N1",
+      "N2",
+      "N6",
+      "N3"
+    ],
+    "Especial": [],
+    "IBGE": []
+  },
+  "variaveis": [
+    {
+      "id": 12789,
+      "nome": "Estudantes de 6 anos ou mais de idade",
+      "unidade": "Pessoas",
+      "sumarizacao": [
+        "nivelTerritorial"
+      ]
+    },
+    {
+      "id": 13271,
+      "nome": "Estudantes de 6 anos ou mais de idade diagnosticados com autismo",
+      "unidade": "Pessoas",
+      "sumarizacao": [
+        "nivelTerritorial"
+      ]
+    },
+    {
+      "id": 13409,
+      "nome": "Percentual dos estudantes de 6 anos ou mais de idade diagnosticados com autismo no total de estudantes de 6 anos ou mais de idade",
+      "unidade": "%",
+      "sumarizacao": []
+    }
+  ],
+  "classificacoes": [
+    {
+      "id": 11322,
+      "nome": "Curso que frequentavam",
+      "sumarizacao": {
+        "status": true,
+        "excecao": []
+      },
+      "categorias": [
+        {
+          "id": 79175,
+          "nome": "Total",
+          "unidade": null,
+          "nivel": 0
+        },
+        {
+          "id": 91116,
+          "nome": "Creche",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 91117,
+          "nome": "Pré-escolar",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 121400,
+          "nome": "Alfabetização de jovens e adultos",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 121401,
+          "nome": "Regular do ensino fundamental",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 14430,
+          "nome": "Educação de jovens e adultos do ensino fundamental",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 121403,
+          "nome": "Regular do ensino médio",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 14431,
+          "nome": "Educação de jovens e adultos do ensino médio",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 121405,
+          "nome": "Superior de graduação",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 121406,
+          "nome": "Especialização de nível superior (mínimo de 360 horas)",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 121407,
+          "nome": "Mestrado",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 121408,
+          "nome": "Doutorado",
+          "unidade": null,
+          "nivel": 1
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "nome": "Grupo de idade",
+      "sumarizacao": {
+        "status": true,
+        "excecao": []
+      },
+      "categorias": [
+        {
+          "id": 95253,
+          "nome": "Total",
+          "unidade": null,
+          "nivel": 0
+        },
+        {
+          "id": 31615,
+          "nome": "6 a 14 anos",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 2792,
+          "nome": "15 a 17 anos",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 100052,
+          "nome": "18 a 24 anos",
+          "unidade": null,
+          "nivel": 1
+        },
+        {
+          "id": 108866,
+          "nome": "25 anos ou mais",
+          "unidade": null,
+          "nivel": 1
+        }
+      ]
+    }
+  ]
+}

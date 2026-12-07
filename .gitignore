@@ -1,0 +1,16 @@
+# Dados brutos: são regenerados por `python extract/extrair_sidra.py`.
+# Não versionamos os CSVs (~25 MB) para manter o repositório leve; os
+# metadados (_metadados/*.json) ficam versionados porque documentam a fonte.
+data/raw/**/*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Databricks / IDEs / SO
+.databricks/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
