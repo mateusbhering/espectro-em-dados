@@ -891,6 +891,37 @@ ORDER BY ordem_porte;
 
 -- COMMAND ----------
 
+-- A10. Região × porte: a diferença entre regiões vem das cidades ou da composição?
+-- Os 5 portes viram 3 faixas para cada célula ter municípios suficientes.
+-- Leia na vertical (mesma faixa, regiões diferentes) e na horizontal (mesma região, faixas diferentes).
+WITH municipios_por_faixa AS (
+  SELECT
+    nome_regiao,
+    CASE
+      WHEN ordem_porte <= 2 THEN 'Até 20 mil'
+      WHEN ordem_porte = 3 THEN '20 a 100 mil'
+      ELSE 'Mais de 100 mil'
+    END AS faixa_porte,
+    CASE
+      WHEN ordem_porte <= 2 THEN 1
+      WHEN ordem_porte = 3 THEN 2
+      ELSE 3
+    END AS ordem_faixa,
+    populacao_residente,
+    populacao_tea
+  FROM espectro.gold.prevalencia_municipio
+)
+SELECT
+  nome_regiao,
+  faixa_porte,
+  CAST(ROUND(SUM(populacao_tea) / SUM(populacao_residente) * 100, 2) AS DECIMAL(5, 2)) AS prevalencia_pct,
+  CAST(ROUND(SUM(populacao_residente) / SUM(SUM(populacao_residente)) OVER (PARTITION BY nome_regiao) * 100, 1) AS DECIMAL(4, 1)) AS participacao_populacao_regiao_pct
+FROM municipios_por_faixa
+GROUP BY nome_regiao, faixa_porte, ordem_faixa
+ORDER BY nome_regiao, ordem_faixa;
+
+-- COMMAND ----------
+
 -- MAGIC %md
 -- MAGIC ## ✅ Fim da Gold
 -- MAGIC 11 tabelas analíticas documentadas, prontas para o **dashboard** (Etapa 7) e para os achados do **README** (Etapa 8).
