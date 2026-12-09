@@ -922,6 +922,76 @@ ORDER BY nome_regiao, ordem_faixa;
 
 -- COMMAND ----------
 
+-- A11. Cor ou raça × porte: a diferença entre grupos sobrevive dentro da mesma faixa de porte?
+-- A Gold não tem cor ou raça por município, então a consulta lê a Silver e pega o porte da Gold.
+-- razao_vs_branca = prevalência do grupo ÷ prevalência da população branca na mesma faixa.
+WITH faixa_municipio AS (
+  SELECT
+    cod_municipio,
+    CASE
+      WHEN ordem_porte <= 2 THEN 'Até 20 mil'
+      WHEN ordem_porte = 3 THEN '20 a 100 mil'
+      ELSE 'Mais de 100 mil'
+    END AS faixa_porte,
+    CASE
+      WHEN ordem_porte <= 2 THEN 1
+      WHEN ordem_porte = 3 THEN 2
+      ELSE 3
+    END AS ordem_faixa
+  FROM espectro.gold.prevalencia_municipio
+),
+cor_raca_por_faixa AS (
+  SELECT
+    f.faixa_porte,
+    f.ordem_faixa,
+    c.cor_raca,
+    SUM(c.populacao_residente) AS populacao_residente,
+    SUM(c.populacao_tea)       AS populacao_tea
+  FROM espectro.silver.pop_tea_municipio_cor_raca AS c
+  INNER JOIN faixa_municipio AS f
+    ON c.cod_municipio = f.cod_municipio
+  WHERE c.cor_raca <> 'Total'
+  GROUP BY ALL
+)
+SELECT
+  faixa_porte,
+  cor_raca,
+  CAST(ROUND(populacao_tea / populacao_residente * 100, 2) AS DECIMAL(5, 2)) AS prevalencia_pct,
+  CAST(ROUND(populacao_residente / SUM(populacao_residente) OVER (PARTITION BY faixa_porte) * 100, 1) AS DECIMAL(4, 1)) AS participacao_populacao_faixa_pct,
+  CAST(ROUND(
+    (populacao_tea / populacao_residente)
+    / MAX(CASE WHEN cor_raca = 'Branca' THEN populacao_tea / populacao_residente END) OVER (PARTITION BY faixa_porte)
+  , 2) AS DECIMAL(4, 2)) AS razao_vs_branca
+FROM cor_raca_por_faixa
+ORDER BY ordem_faixa, prevalencia_pct DESC;
+
+-- COMMAND ----------
+
+-- A12. Razão homem/mulher por porte: mais acesso ao diagnóstico aproxima os sexos?
+-- A Gold guarda só as pessoas com TEA por sexo; a população por sexo (o denominador) vem da Silver.
+WITH sexo_por_porte AS (
+  SELECT
+    m.porte_municipio,
+    m.ordem_porte,
+    SUM(CASE WHEN s.sexo = 'Homens'   THEN s.populacao_tea       END) AS tea_homens,
+    SUM(CASE WHEN s.sexo = 'Homens'   THEN s.populacao_residente END) AS populacao_homens,
+    SUM(CASE WHEN s.sexo = 'Mulheres' THEN s.populacao_tea       END) AS tea_mulheres,
+    SUM(CASE WHEN s.sexo = 'Mulheres' THEN s.populacao_residente END) AS populacao_mulheres
+  FROM espectro.silver.pop_tea_municipio_sexo AS s
+  INNER JOIN espectro.gold.prevalencia_municipio AS m
+    ON s.cod_municipio = m.cod_municipio
+  GROUP BY m.porte_municipio, m.ordem_porte
+)
+SELECT
+  porte_municipio,
+  CAST(ROUND(tea_homens   / populacao_homens   * 100, 2) AS DECIMAL(5, 2)) AS prevalencia_homens_pct,
+  CAST(ROUND(tea_mulheres / populacao_mulheres * 100, 2) AS DECIMAL(5, 2)) AS prevalencia_mulheres_pct,
+  CAST(ROUND((tea_homens / populacao_homens) / (tea_mulheres / populacao_mulheres), 2) AS DECIMAL(4, 2)) AS razao_homem_mulher
+FROM sexo_por_porte
+ORDER BY ordem_porte;
+
+-- COMMAND ----------
+
 -- MAGIC %md
 -- MAGIC ## ✅ Fim da Gold
 -- MAGIC 11 tabelas analíticas documentadas, prontas para o **dashboard** (Etapa 7) e para os achados do **README** (Etapa 8).
