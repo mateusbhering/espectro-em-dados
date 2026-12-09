@@ -267,11 +267,17 @@ Cerca de **2,4 milhões** de pessoas declararam diagnóstico de TEA (**1,18%** d
 
 O mapa separa duas perguntas diferentes. O **tamanho** da bolha responde "onde estão mais pessoas com TEA" (São Paulo, pela população). A **cor** responde "onde a proporção é maior": as bolhas mais alaranjadas estão no Norte e no Nordeste (Acre, Amapá, Ceará), mesmo sendo pequenas.
 
-**Prevalência por Grande Região e por porte do município**
+**Prevalência por Grande Região**
 
-![Barras de prevalência por Grande Região e por porte do município](docs/img/dash_panorama_regiao_porte.png)
+![Barras de prevalência por Grande Região, do Sudeste ao Centro-Oeste](docs/img/dash_panorama_regiao.png)
 
-Entre as regiões, a variação é pequena: de **1,10%** (Centro-Oeste) a **1,23%** (Sudeste). Já o porte do município faz mais diferença: a prevalência agregada sobe de **0,76%** nos municípios com até 5 mil habitantes para **1,40%** nos com mais de 500 mil. Uma hipótese é o acesso a diagnóstico, que tende a ser maior nas cidades grandes.
+Entre as regiões, a variação é pequena: de **1,10%** (Centro-Oeste) a **1,23%** (Sudeste). Sul, Norte e Nordeste empatam em 1,16%.
+
+**Prevalência por porte do município**
+
+![Barras de prevalência por porte do município, de até 5 mil a mais de 500 mil habitantes](docs/img/dash_panorama_porte.png)
+
+O porte faz mais diferença que a região: a prevalência agregada sobe de **0,76%** nos municípios com até 5 mil habitantes para **1,40%** nos com mais de 500 mil. Uma hipótese é o acesso a diagnóstico, que tende a ser maior nas cidades grandes.
 
 **Ranking das UFs**
 
@@ -281,9 +287,9 @@ As 27 UFs ordenadas da maior para a menor prevalência, do **Acre (1,59%)** ao *
 
 **Municípios**
 
-![Tabela de municípios ordenados por prevalência, com filtro de porte](docs/img/dash_panorama_municipios.png)
+![Tabela de municípios ordenados por prevalência, com população, pessoas com TEA e posições no ranking](docs/img/dash_panorama_municipios.png)
 
-O topo do ranking nacional é dominado por municípios **pequenos** (quase todos com menos de 20 mil habitantes): em uma população pequena, poucos casos mudam muito o percentual. Por isso a tabela tem um filtro de **porte** e as colunas *Posição na UF* e *Posição no porte*, para comparar municípios de tamanho parecido.
+O topo do ranking nacional é dominado por municípios **pequenos** (todos com menos de 20 mil habitantes no top 11): em uma população pequena, poucos casos mudam muito o percentual. Por isso, no dashboard, a tabela vem acompanhada de um filtro de **porte** e das colunas de posição na UF e no porte, para comparar municípios de tamanho parecido.
 
 ### Perfil
 
