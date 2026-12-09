@@ -354,7 +354,7 @@ Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebo
 
 1. **Panorama nacional** (A1): **2.405.337** pessoas declararam diagnóstico de TEA, o que corresponde a **1,18%** da população residente (203,1 milhões).
 2. **Sexo** (A1, A4): a prevalência é de **1,46%** entre homens e **0,92%** entre mulheres, uma razão de **1,59**. A razão é muito maior na infância (**2,95** entre 5 e 9 anos) e fica perto de **1** a partir dos 40 anos.
-3. **Idade** (A4): o pico de prevalência está entre **5 e 9 anos (2,55%)**, seguido de 0 a 4 anos (2,07%) e 10 a 14 anos (1,86%). Dos 25 anos em diante, a prevalência fica entre 0,8% e 1,0%. O padrão é compatível com um diagnóstico muito mais frequente nas gerações mais novas, e não com uma "redução" do TEA com a idade.
+3. **Idade** (A4): o pico de prevalência está entre **5 e 9 anos (2,55%)**, seguido de 0 a 4 anos (2,07%) e 10 a 14 anos (1,86%). Dos 25 anos em diante, a prevalência fica entre 0,77% e 1,00%. O padrão é compatível com um diagnóstico muito mais frequente nas gerações mais novas, e não com uma "redução" do TEA com a idade.
 4. **Regiões e UFs** (A2, A3): a maior prevalência é a do **Acre (1,59%)** e a menor, a do **Tocantins (0,97%)**. Entre as regiões a variação é pequena: de 1,10% (Centro-Oeste) a 1,23% (Sudeste).
 5. **Municípios** (A8, A9): entre os municípios com mais de 100 mil habitantes, lideram **Rio Branco (AC, 2,00%)**, **Itajaí (SC, 1,95%)** e **Ribeirão Pires (SP, 1,84%)**. A dispersão **diminui com o porte**: o desvio padrão da prevalência cai de 0,43 p.p. nos municípios com até 5 mil habitantes para 0,17 p.p. nos com mais de 500 mil. Nos municípios pequenos, poucos casos mudam muito o percentual, e os extremos (de 0,00% a 2,98%) estão todos entre eles.
 6. **Cor ou raça** (A5): o índice de representatividade (participação entre pessoas com TEA ÷ participação na população) vai de **1,06** (branca) a **0,77** (indígena), com preta em 0,90. Essas diferenças podem refletir desigualdade de **acesso ao diagnóstico**, e não apenas a ocorrência do transtorno.
@@ -441,7 +441,8 @@ espectro-em-dados/
 ├── dashboard/
 │   └── espectro_em_dados.lvdash.json  # Etapa 7: definição do AI/BI Dashboard
 ├── docs/img/
-│   └── arquitetura.svg           # diagrama do projeto
+│   ├── arquitetura.svg           # diagrama do projeto
+│   └── dash_*.png                # prints do dashboard
 └── README.md
 ```
 
