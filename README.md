@@ -23,6 +23,7 @@
 - [Status das etapas](#status-das-etapas)
 - [O que foi feito em cada etapa](#o-que-foi-feito-em-cada-etapa)
 - [Modelo de dados (Gold)](#modelo-de-dados-gold)
+- [Dashboard](#dashboard)
 - [Principais achados](#principais-achados)
 - [Qualidade de dados](#qualidade-de-dados)
 - [Limitações](#limitações)
@@ -92,7 +93,7 @@ flowchart LR
     end
 
     subgraph USO["📊 Consumo"]
-        DASH["AI/BI Dashboard<br/>Etapa 7"]
+        DASH["📊 AI/BI Dashboard · Etapa 7<br/>3 páginas · 7 datasets<br/>medidas · filtros globais"]
         README["README / portfólio<br/>Etapa 8"]
     end
 
@@ -116,7 +117,9 @@ flowchart LR
     class GLD gold
     classDef delta fill:#0e4f5c,stroke:#00ADD4,color:#fff
     class DELTA delta
-    class DASH,GOV plan
+    classDef dash fill:#4a2a52,stroke:#CC79A7,color:#fff
+    class DASH dash
+    class GOV plan
 ```
 
 | Camada | Papel | Princípio |
@@ -137,7 +140,7 @@ flowchart LR
 | 4 | Gold | [`notebooks/03_gold.sql`](notebooks/03_gold.sql) | ✅ Concluída |
 | 5 | Delta na prática | [`notebooks/04_delta.sql`](notebooks/04_delta.sql) | ✅ Concluída |
 | 6 | Governança | `notebooks/05_governanca.sql` | ⏳ Planejada |
-| 7 | AI/BI Dashboard | `dashboard/` | ⏳ Planejada |
+| 7 | AI/BI Dashboard | [`dashboard/espectro_em_dados.lvdash.json`](dashboard/espectro_em_dados.lvdash.json) | ✅ Concluída (feita antes da 6) |
 | 8 | README de portfólio | este arquivo | 🚧 Em andamento |
 
 ---
@@ -211,6 +214,19 @@ flowchart LR
   - **Deletion vectors:** o `DELETE` de 5.570 linhas não reescreveu nenhum arquivo; as linhas foram apenas marcadas como apagadas.
   - `TIMESTAMP AS OF` não aceita variáveis e falha com um horário posterior à última versão.
 
+### 7. AI/BI Dashboard
+
+> Feita antes da Etapa 6: o dashboard lê as tabelas Gold diretamente e não depende da governança.
+
+- Dashboard com 3 páginas (*Panorama*, *Perfil*, *Educação*) e filtros globais de Região e UF ([prints](#dashboard)). Definição versionada em [`dashboard/espectro_em_dados.lvdash.json`](dashboard/espectro_em_dados.lvdash.json) e criada pela CLI (`databricks lakeview create`/`update`).
+- 7 datasets SQL com nomes de tabela sem catálogo (`FROM prevalencia_uf`); catálogo e schema entram na criação (`--dataset-catalog espectro --dataset-schema gold`).
+- **Medidas no dataset** (`MEASURE(Prevalencia)` = `SUM(populacao_tea) / SUM(populacao_residente)`): a prevalência é recalculada para qualquer recorte, em vez de tirar a média de percentuais.
+- Dados no nível de **UF** (a soma das UFs bate com o Brasil), para que os filtros de Região e UF funcionem sem dupla contagem. A página *Educação* mostra só o Brasil, porque as tabelas trazem taxas prontas, que não podem ser somadas.
+- Publicado com **Share data permission** (credenciais de quem publicou embutidas, cache compartilhado), sem materialização: os dados são uma foto do Censo.
+- Aprendizados de ferramenta:
+  - O mapa coroplético não reconheceu as UFs do Brasil; a solução foi um **mapa de bolhas** com o centro aproximado de cada UF.
+  - A barra 100% empilhada é `"layout": "percent-stack"`. A chave certa foi descoberta alterando o gráfico na interface e lendo o JSON com `databricks lakeview get`.
+
 ---
 
 ## Modelo de dados (Gold)
@@ -233,20 +249,110 @@ Todas as colunas têm comentário no Unity Catalog (`DESCRIBE TABLE EXTENDED` ou
 
 ---
 
+## Dashboard
+
+AI/BI Dashboard publicado no Databricks a partir das tabelas Gold, com três páginas. Os gráficos de *Panorama* e *Perfil* respondem aos filtros globais de Região e UF. Os prints abaixo mostram o Brasil inteiro, sem filtro.
+
+### Panorama
+
+**Números-chave**
+
+![KPIs: 2,41 milhões de pessoas com TEA, prevalência de 1,18%, razão homem/mulher de 1,59 e prevalência de 2,55% entre 5 e 9 anos](docs/img/dash_panorama_kpis.png)
+
+Cerca de **2,4 milhões** de pessoas declararam diagnóstico de TEA (**1,18%** da população). Entre homens, a prevalência é **1,59 vez** a das mulheres, e a faixa de **5 a 9 anos** concentra a maior prevalência (**2,55%**). Os quatro números são **medidas** recalculadas a cada filtro (soma de pessoas com TEA ÷ soma da população), e não médias de percentuais.
+
+**Mapa por UF**
+
+![Mapa de bolhas do Brasil: cor indica a prevalência e tamanho indica o número de pessoas com TEA em cada UF](docs/img/dash_panorama_mapa.png)
+
+O mapa separa duas perguntas diferentes. O **tamanho** da bolha responde "onde estão mais pessoas com TEA" (São Paulo, pela população). A **cor** responde "onde a proporção é maior": as bolhas mais alaranjadas estão no Norte e no Nordeste (Acre, Amapá, Ceará), mesmo sendo pequenas.
+
+**Prevalência por Grande Região e por porte do município**
+
+![Barras de prevalência por Grande Região e por porte do município](docs/img/dash_panorama_regiao_porte.png)
+
+Entre as regiões, a variação é pequena: de **1,10%** (Centro-Oeste) a **1,23%** (Sudeste). Já o porte do município faz mais diferença: a prevalência agregada sobe de **0,76%** nos municípios com até 5 mil habitantes para **1,40%** nos com mais de 500 mil. Uma hipótese é o acesso a diagnóstico, que tende a ser maior nas cidades grandes.
+
+**Ranking das UFs**
+
+![Ranking das 27 UFs por prevalência, com uma linha marcando a prevalência do Brasil](docs/img/dash_panorama_ranking_uf.png)
+
+As 27 UFs ordenadas da maior para a menor prevalência, do **Acre (1,59%)** ao **Tocantins (0,97%)**. A linha horizontal marca o Brasil (1,18%) e mostra de imediato quais UFs estão acima ou abaixo da média nacional.
+
+**Municípios**
+
+![Tabela de municípios ordenados por prevalência, com filtro de porte](docs/img/dash_panorama_municipios.png)
+
+O topo do ranking nacional é dominado por municípios **pequenos** (quase todos com menos de 20 mil habitantes): em uma população pequena, poucos casos mudam muito o percentual. Por isso a tabela tem um filtro de **porte** e as colunas *Posição na UF* e *Posição no porte*, para comparar municípios de tamanho parecido.
+
+### Perfil
+
+**Pirâmide etária**
+
+![Pirâmide etária da população com TEA, com homens à esquerda e mulheres à direita](docs/img/dash_perfil_piramide.png)
+
+Ao contrário da pirâmide da população geral, a da população com TEA tem a base **muito larga do lado masculino**: a faixa de 5 a 9 anos tem cerca de 265 mil meninos, mais que o triplo das meninas. Nas faixas adultas, os dois lados ficam parecidos. (Os homens aparecem com valores negativos só para desenhar a pirâmide.)
+
+**Prevalência por idade e sexo**
+
+![Linhas de prevalência por grupo de idade para homens e mulheres](docs/img/dash_perfil_idade_sexo.png)
+
+Este é o gráfico mais revelador do dashboard. Entre meninos de 5 a 9 anos, a prevalência chega a **3,77%**, contra **1,28%** entre meninas. A partir dos 25 anos, as duas linhas ficam juntas, perto de **1%**. A queda acentuada com a idade sugere que o diagnóstico é muito mais frequente nas gerações mais novas. Não é possível concluir que o TEA "diminui" com a idade.
+
+**Prevalência por cor ou raça**
+
+![Barras de prevalência por cor ou raça](docs/img/dash_perfil_cor_prevalencia.png)
+
+A prevalência vai de **1,26%** (branca) a **0,91%** (indígena). Diferenças entre grupos podem refletir **acesso ao diagnóstico**, e não apenas a ocorrência do transtorno.
+
+**Composição por cor ou raça**
+
+![Barras 100% comparando a composição por cor ou raça da população geral e das pessoas com TEA](docs/img/dash_perfil_cor_composicao.png)
+
+Outra forma de ver a mesma diferença: se todos os grupos tivessem a mesma prevalência, as duas barras seriam iguais. Pessoas brancas são **43,3%** da população, mas **45,9%** das pessoas com TEA. Pessoas pretas são **10,3%** da população e **9,2%** das pessoas com TEA.
+
+### Educação
+
+> Esta página mostra só o Brasil: as tabelas de educação trazem taxas já calculadas, e taxas de UFs diferentes não podem ser somadas.
+
+**Indicadores**
+
+![KPIs de educação: escolarização de 6 a 14 anos, de 15 a 17 anos e superior completo entre pessoas com TEA](docs/img/dash_educacao_kpis.png)
+
+Cada KPI mostra o valor das pessoas com TEA e, no subtítulo, o da população geral. A maior distância está entre **15 e 17 anos**: 77,3% das pessoas com TEA frequentam escola, contra 85,3% da população geral.
+
+**Taxa de escolarização por idade**
+
+![Barras agrupadas da taxa de escolarização por idade: população geral × pessoas com TEA](docs/img/dash_educacao_escolarizacao.png)
+
+Até os 17 anos, pessoas com TEA frequentam **menos** a escola que a população geral. A partir dos 18 anos, a relação se inverte (30,4% contra 27,7%), possivelmente por permanência mais longa na educação básica ou em programas como a EJA. A comparação é feita por faixa etária porque a linha "Total" sofre efeito de composição: a população com TEA é mais jovem.
+
+**Nível de instrução (25 anos ou mais)**
+
+![Barras horizontais do nível de instrução: população geral × pessoas com TEA](docs/img/dash_educacao_instrucao.png)
+
+Entre adultos com TEA, **46,1%** não têm instrução ou não completaram o ensino fundamental, contra **35,2%** na população geral. Em todos os outros níveis, a participação de quem tem TEA é menor.
+
+**Em que etapa de ensino estão os estudantes**
+
+![Barras horizontais da distribuição dos estudantes por curso: com TEA × em geral](docs/img/dash_educacao_cursos.png)
+
+Dois terços dos estudantes com TEA (**66,8%**) estão no ensino fundamental regular, contra 56,1% dos estudantes em geral. A proporção cai no ensino médio (12,3% contra 20,0%) e na graduação (6,6% contra 13,9%), sinal de que a trajetória escolar se estreita nas etapas seguintes.
+
+---
+
 ## Principais achados
 
-> ✍️ **Para preencher.** Cada achado deve vir de uma consulta da **seção 11 do notebook [`03_gold.sql`](notebooks/03_gold.sql)**. Regra do projeto: nenhum número sem a consulta que o comprove.
+Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebooks/03_gold.sql)** que o comprova (A1 a A9).
 
-1. **Panorama nacional** (consulta A1): `[N]` pessoas diagnosticadas com TEA, prevalência de `[X]%` da população.
-2. **Sexo** (A1, A4): a prevalência entre homens é `[X]%` e entre mulheres `[Y]%`, uma razão de `[R]`. `[Comente como a razão muda com a idade.]`
-3. **Idade** (A4): o pico de prevalência está no grupo `[faixa]` (`[X]%`). `[Interprete: diagnóstico mais frequente nas gerações mais novas?]`
-4. **Regiões e UFs** (A2, A3): maior prevalência em `[UF]` (`[X]%`) e menor em `[UF]` (`[Y]%`). Entre as regiões, `[comentário]`.
-5. **Municípios** (A8, A9): entre os municípios com mais de 100 mil habitantes, destacam-se `[municípios]`. A dispersão da prevalência `[diminui/aumenta]` com o porte: `[comentário sobre estimativas em municípios pequenos]`.
-6. **Cor ou raça** (A5): `[grupo]` tem índice de representatividade `[X]` e `[grupo]` tem `[Y]`. `[Cuidado: pode refletir acesso ao diagnóstico.]`
-7. **Escolarização** (A6): na faixa de 6 a 14 anos, a taxa de escolarização da população com TEA é `[X]%`, contra `[Y]%` na população geral. `[Comente as demais faixas e o efeito de composição na linha Total.]`
-8. **Instrução** (A7): entre adultos de 25+ anos com TEA, `[X]%` estão em "sem instrução e fundamental incompleto", contra `[Y]%` na população geral.
-
-<!-- Depois da Etapa 7, adicione aqui prints do dashboard (pasta docs/img/). -->
+1. **Panorama nacional** (A1): **2.405.337** pessoas declararam diagnóstico de TEA, o que corresponde a **1,18%** da população residente (203,1 milhões).
+2. **Sexo** (A1, A4): a prevalência é de **1,46%** entre homens e **0,92%** entre mulheres, uma razão de **1,59**. A razão é muito maior na infância (**2,95** entre 5 e 9 anos) e fica perto de **1** a partir dos 40 anos.
+3. **Idade** (A4): o pico de prevalência está entre **5 e 9 anos (2,55%)**, seguido de 0 a 4 anos (2,07%) e 10 a 14 anos (1,86%). Dos 25 anos em diante, a prevalência fica entre 0,8% e 1,0%. O padrão é compatível com um diagnóstico muito mais frequente nas gerações mais novas, e não com uma "redução" do TEA com a idade.
+4. **Regiões e UFs** (A2, A3): a maior prevalência é a do **Acre (1,59%)** e a menor, a do **Tocantins (0,97%)**. Entre as regiões a variação é pequena: de 1,10% (Centro-Oeste) a 1,23% (Sudeste).
+5. **Municípios** (A8, A9): entre os municípios com mais de 100 mil habitantes, lideram **Rio Branco (AC, 2,00%)**, **Itajaí (SC, 1,95%)** e **Ribeirão Pires (SP, 1,84%)**. A dispersão **diminui com o porte**: o desvio padrão da prevalência cai de 0,43 p.p. nos municípios com até 5 mil habitantes para 0,17 p.p. nos com mais de 500 mil. Nos municípios pequenos, poucos casos mudam muito o percentual, e os extremos (de 0,00% a 2,98%) estão todos entre eles.
+6. **Cor ou raça** (A5): o índice de representatividade (participação entre pessoas com TEA ÷ participação na população) vai de **1,06** (branca) a **0,77** (indígena), com preta em 0,90. Essas diferenças podem refletir desigualdade de **acesso ao diagnóstico**, e não apenas a ocorrência do transtorno.
+7. **Escolarização** (A6): entre 6 e 14 anos, **94,36%** das pessoas com TEA frequentam escola, contra **98,26%** na população geral. A distância é maior entre 15 e 17 anos (77,28% contra 85,25%) e se inverte a partir dos 18 anos (30,41% contra 27,68%). Na linha "Total", as pessoas com TEA parecem estudar mais (36,85% contra 24,34%), mas isso é **efeito de composição**: a população com TEA é mais jovem, e jovens frequentam mais a escola.
+8. **Instrução** (A7): entre adultos de 25 anos ou mais com TEA, **46,05%** estão em "sem instrução e fundamental incompleto", contra **35,24%** na população geral. Com superior completo, são 15,69% contra 18,39%.
 
 ---
 
@@ -294,10 +400,17 @@ databricks fs cp -r data/raw/localidades dbfs:/Volumes/espectro/bronze/raw_files
 # 3. Importar os notebooks
 databricks workspace import /Users/<seu-usuario>/espectro-em-dados/01_bronze \
   --file notebooks/01_bronze.sql --language SQL --format SOURCE --profile <perfil>
-# (repita para 02_silver e 03_gold)
+# (repita para 02_silver, 03_gold e 04_delta)
+
+# 4. Criar o dashboard (depois de rodar o 03_gold)
+databricks lakeview create --display-name "Espectro em Dados" --warehouse-id <id-do-warehouse> \
+  --dataset-catalog espectro --dataset-schema gold \
+  --serialized-dashboard "$(cat dashboard/espectro_em_dados.lvdash.json)" --profile <perfil>
 ```
 
-Depois, execute os notebooks **em ordem** (`01_bronze` → `02_silver` → `03_gold`) num **SQL Warehouse** ou em **Serverless**.
+Depois, execute os notebooks **em ordem** (`01_bronze` → `02_silver` → `03_gold`) num **SQL Warehouse** ou em **Serverless**. O `04_delta` é independente e só usa o schema de testes `espectro.lab`.
+
+> **Windows:** o JSON do dashboard passa do limite de tamanho da linha de comando. Monte um arquivo de requisição com `display_name`, `warehouse_id` e `serialized_dashboard` (o JSON como texto) e use `--json @arquivo.json`, mantendo `--dataset-catalog` e `--dataset-schema` como flags.
 
 > O `01_bronze` cria o catálogo e o Volume. Se você fizer o upload pela interface, rode as primeiras células antes de enviar os arquivos.
 
@@ -318,7 +431,8 @@ espectro-em-dados/
 │   ├── 03_gold.sql               # Etapa 4
 │   ├── 04_delta.sql              # Etapa 5
 │   └── 05_governanca.sql         # Etapa 6 (planejada)
-├── dashboard/                    # Etapa 7 (planejada)
+├── dashboard/
+│   └── espectro_em_dados.lvdash.json  # Etapa 7: definição do AI/BI Dashboard
 ├── docs/img/
 │   └── arquitetura.svg           # diagrama do projeto
 └── README.md
@@ -342,13 +456,11 @@ Os notebooks estão no formato *source* do Databricks (`-- Databricks notebook s
 | Qualidade de dados e boas práticas analíticas | Silver, Gold |
 | Time travel, `RESTORE`, `CLONE`, `MERGE INTO`, `VACUUM` | Etapa 5 |
 | Governança: tags, views, dynamic views, `GRANT` | Etapa 6 |
-| AI/BI Dashboards: datasets, visualizações, filtros | Etapa 7 |
+| AI/BI Dashboards: datasets, medidas, visualizações, filtros globais, publicação e permissões | Etapa 7 |
 
 ---
 
 ## O que aprendi
-
-> ✍️ **Rascunho.** Edite com suas palavras.
 
 - **Separar ingestão de tratamento** vale a pena: com a Bronze fiel à fonte, mudar uma regra da Silver não exige baixar tudo de novo.
 - **Nem todo `-` é zero.** Conhecer a convenção de símbolos da fonte, e o caso do denominador zero, muda o resultado das análises.
@@ -359,7 +471,8 @@ Os notebooks estão no formato *source* do Databricks (`-- Databricks notebook s
 - **A escolha do JOIN é uma decisão analítica**, não só técnica (ex.: incluir ou não um município sem dados).
 - **Time travel é rede de segurança, não backup.** `RESTORE` não apaga o histórico, mas o `VACUUM` apaga os arquivos que tornam as versões antigas consultáveis.
 - **Nunca assuma o número de uma versão.** A plataforma pode inserir versões por conta própria (`OPTIMIZE` automático); o `DESCRIBE HISTORY` é a fonte da verdade.
-- `[Acrescente o que você aprendeu nas etapas 6 e 7.]`
+- **Média de percentuais não é percentual agregado.** No dashboard, a prevalência é uma medida (`SUM ÷ SUM`) recalculada a cada filtro; a média das prevalências daria o mesmo peso ao Acre e a São Paulo.
+- **A interface é a fonte da verdade do formato do dashboard.** Quando a documentação diverge, alterar o gráfico na interface e ler o JSON gerado (`lakeview get`) resolve a dúvida.
 
 ---
 
@@ -367,8 +480,8 @@ Os notebooks estão no formato *source* do Databricks (`-- Databricks notebook s
 
 - [x] **Etapa 5: Delta na prática.** `DESCRIBE HISTORY`, time travel (`VERSION AS OF` / `TIMESTAMP AS OF`), `RESTORE` e `CLONE` (deep vs shallow) numa cópia de uma tabela Silver.
 - [ ] **Etapa 6: Governança.** Tags do Unity Catalog, view agregada para compartilhamento, dynamic view com `is_account_group_member()` e exemplos de `GRANT`/`SHOW GRANTS`.
-- [ ] **Etapa 7: AI/BI Dashboard.** Especificação, passo a passo na interface e páginas *Panorama* (KPIs, mapa por UF, ranking), *Perfil* (pirâmide etária, sexo, cor ou raça) e *Educação*.
-- [ ] **Etapa 8: README.** Preencher os achados, adicionar prints do dashboard e finalizar "O que aprendi".
+- [x] **Etapa 7: AI/BI Dashboard.** Páginas *Panorama* (KPIs, mapa por UF, ranking), *Perfil* (pirâmide etária, sexo, cor ou raça) e *Educação*, com filtros globais.
+- [ ] **Etapa 8: README.** Revisão final depois da Etapa 6 (governança).
 - [ ] *Opcionais:* Job no Lakeflow encadeando os notebooks, metric view para "prevalência", alerta SQL nos testes de qualidade.
 
 ---

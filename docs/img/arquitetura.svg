@@ -182,11 +182,15 @@
   <text x="344.7" y="918" font-size="12.5" fill="#94A3B8">dynamic view · GRANTs</text>
 
   <!-- Etapa 7 -->
-  <rect x="613.3" y="812" width="260" height="130" rx="14" fill="#111A2C" stroke="#475569" stroke-dasharray="6 5"/>
+  <g filter="url(#sombra)">
+    <rect x="613.3" y="812" width="260" height="130" rx="14" fill="url(#card)" stroke="#2B3A55"/>
+  </g>
+  <rect x="613.3" y="812" width="260" height="6" rx="3" fill="#F5CF5B"/>
   <text x="631.3" y="844" font-size="12" font-weight="700" fill="#F5CF5B" letter-spacing="0.8">ETAPA 7 · AI/BI DASHBOARD</text>
-  <text x="631.3" y="870" font-size="15.5" font-weight="700" fill="#E2E8F0">Panorama · Perfil · Educação</text>
-  <text x="631.3" y="896" font-size="12.5" fill="#94A3B8">KPIs · mapa por UF · pirâmide</text>
-  <text x="631.3" y="918" font-size="12.5" fill="#94A3B8">filtros por UF, região e porte</text>
+  <text x="855.3" y="844" font-size="14" font-weight="700" fill="#6EE7B7" text-anchor="end">✓</text>
+  <text x="631.3" y="870" font-size="15.5" font-weight="700" fill="#F8FAFC">Panorama · Perfil · Educação</text>
+  <text x="631.3" y="896" font-size="12.5" fill="#CBD5E1">KPIs · mapa por UF · pirâmide</text>
+  <text x="631.3" y="918" font-size="12.5" fill="#CBD5E1">medidas · filtros por região e UF</text>
 
   <!-- Etapa 8 -->
   <rect x="900" y="812" width="260" height="130" rx="14" fill="#1A1A0F" stroke="#D9A21B" stroke-opacity="0.8" stroke-dasharray="6 5"/>

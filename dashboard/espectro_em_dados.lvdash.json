@@ -1,0 +1,1090 @@
+{
+  "datasets": [
+    {
+      "name": "ds_uf",
+      "displayName": "Prevalência por UF",
+      "queryLines": [
+        "-- Centro geográfico aproximado de cada UF, só para posicionar as bolhas do mapa\n",
+        "WITH centroides AS (\n",
+        "  SELECT *\n",
+        "  FROM VALUES\n",
+        "    ('AC', -9.0, -70.5), ('AL', -9.6, -36.6), ('AP', 1.4, -51.8), ('AM', -4.2, -64.6),\n",
+        "    ('BA', -12.5, -41.7), ('CE', -5.2, -39.5), ('DF', -15.8, -47.8), ('ES', -19.6, -40.6),\n",
+        "    ('GO', -15.9, -49.6), ('MA', -5.4, -45.3), ('MT', -12.9, -55.9), ('MS', -20.5, -54.8),\n",
+        "    ('MG', -18.5, -44.6), ('PA', -4.0, -52.5), ('PB', -7.1, -36.7), ('PR', -24.6, -51.6),\n",
+        "    ('PE', -8.3, -37.9), ('PI', -7.4, -42.7), ('RJ', -22.3, -42.7), ('RN', -5.8, -36.6),\n",
+        "    ('RS', -29.8, -53.2), ('RO', -10.9, -62.8), ('RR', 2.0, -61.4), ('SC', -27.3, -50.4),\n",
+        "    ('SP', -22.2, -48.7), ('SE', -10.6, -37.4), ('TO', -10.2, -48.3)\n",
+        "    AS c(sigla_uf, latitude, longitude)\n",
+        ")\n",
+        "SELECT\n",
+        "  u.sigla_uf,\n",
+        "  u.nome_uf,\n",
+        "  u.nome_regiao,\n",
+        "  u.populacao_residente,\n",
+        "  u.populacao_tea,\n",
+        "  CAST(c.latitude AS DOUBLE)  AS latitude,\n",
+        "  CAST(c.longitude AS DOUBLE) AS longitude\n",
+        "FROM prevalencia_uf AS u\n",
+        "JOIN centroides AS c\n",
+        "  ON u.sigla_uf = c.sigla_uf\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Pessoas com TEA",
+          "description": "Soma das pessoas diagnosticadas com TEA",
+          "expression": "SUM(`populacao_tea`)"
+        },
+        {
+          "displayName": "Prevalencia",
+          "description": "Pessoas com TEA / população residente (fração 0-1)",
+          "expression": "SUM(`populacao_tea`) * 1.0 / SUM(`populacao_residente`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_municipio",
+      "displayName": "Municípios",
+      "queryLines": [
+        "SELECT\n",
+        "  cod_municipio,\n",
+        "  municipio_uf,\n",
+        "  sigla_uf,\n",
+        "  nome_regiao,\n",
+        "  porte_municipio,\n",
+        "  populacao_residente,\n",
+        "  populacao_tea,\n",
+        "  prevalencia_pct / 100 AS prevalencia,\n",
+        "  rank_nacional,\n",
+        "  posicao_na_uf,\n",
+        "  rank_no_porte\n",
+        "FROM ranking_municipios\n",
+        "ORDER BY prevalencia_pct DESC, populacao_residente DESC\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Prevalencia",
+          "description": "Prevalência agregada (ponderada pela população), fração 0-1",
+          "expression": "SUM(`populacao_tea`) * 1.0 / SUM(`populacao_residente`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_idade_sexo",
+      "displayName": "Idade e sexo (UFs)",
+      "queryLines": [
+        "WITH regioes AS (\n",
+        "  SELECT sigla_uf, nome_regiao\n",
+        "  FROM prevalencia_uf\n",
+        ")\n",
+        "SELECT\n",
+        "  p.sigla_uf,\n",
+        "  r.nome_regiao,\n",
+        "  p.sexo,\n",
+        "  p.grupo_idade,\n",
+        "  p.idade_inicial,\n",
+        "  p.populacao_residente,\n",
+        "  p.populacao_tea,\n",
+        "  p.populacao_tea_piramide\n",
+        "FROM piramide_etaria_tea AS p\n",
+        "JOIN regioes AS r\n",
+        "  ON p.sigla_uf = r.sigla_uf\n",
+        "WHERE p.nivel_territorial = 'UF'\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Prevalencia",
+          "description": "Pessoas com TEA / população residente (fração 0-1)",
+          "expression": "SUM(`populacao_tea`) * 1.0 / SUM(`populacao_residente`)"
+        },
+        {
+          "displayName": "Razao H/M",
+          "description": "Prevalência entre homens dividida pela prevalência entre mulheres",
+          "expression": "(SUM(CASE WHEN `sexo` = 'Homens' THEN `populacao_tea` END) * 1.0 / SUM(CASE WHEN `sexo` = 'Homens' THEN `populacao_residente` END)) / (SUM(CASE WHEN `sexo` = 'Mulheres' THEN `populacao_tea` END) * 1.0 / SUM(CASE WHEN `sexo` = 'Mulheres' THEN `populacao_residente` END))"
+        }
+      ]
+    },
+    {
+      "name": "ds_cor_raca",
+      "displayName": "Cor ou raça (UFs)",
+      "queryLines": [
+        "WITH regioes AS (\n",
+        "  SELECT sigla_uf, nome_regiao\n",
+        "  FROM prevalencia_uf\n",
+        "),\n",
+        "cor AS (\n",
+        "  SELECT c.sigla_uf, r.nome_regiao, c.cor_raca, c.populacao_residente, c.populacao_tea\n",
+        "  FROM prevalencia_cor_raca AS c\n",
+        "  JOIN regioes AS r\n",
+        "    ON c.sigla_uf = r.sigla_uf\n",
+        "  WHERE c.nivel_territorial = 'UF'\n",
+        ")\n",
+        "SELECT sigla_uf, nome_regiao, cor_raca, 'População geral' AS grupo, populacao_residente AS pessoas\n",
+        "FROM cor\n",
+        "UNION ALL\n",
+        "SELECT sigla_uf, nome_regiao, cor_raca, 'Pessoas com TEA' AS grupo, populacao_tea AS pessoas\n",
+        "FROM cor\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Prevalencia",
+          "description": "Pessoas com TEA / população residente do grupo (fração 0-1)",
+          "expression": "SUM(CASE WHEN `grupo` = 'Pessoas com TEA' THEN `pessoas` END) * 1.0 / SUM(CASE WHEN `grupo` = 'População geral' THEN `pessoas` END)"
+        }
+      ]
+    },
+    {
+      "name": "ds_escolarizacao",
+      "displayName": "Escolarização (Brasil)",
+      "queryLines": [
+        "SELECT\n",
+        "  grupo_idade,\n",
+        "  idade_inicial,\n",
+        "  taxa_escolarizacao_geral / 100 AS taxa_geral,\n",
+        "  taxa_escolarizacao_tea / 100   AS taxa_tea\n",
+        "FROM escolarizacao_tea_vs_geral\n",
+        "WHERE nivel_territorial = 'Brasil'\n",
+        "  AND dimensao = 'Sexo'\n",
+        "  AND categoria = 'Total'\n",
+        "  AND grupo_idade <> 'Total'\n",
+        "ORDER BY idade_inicial\n"
+      ]
+    },
+    {
+      "name": "ds_instrucao",
+      "displayName": "Instrução 25+ (Brasil)",
+      "queryLines": [
+        "SELECT\n",
+        "  nivel_instrucao,\n",
+        "  ordem_instrucao,\n",
+        "  distribuicao_geral_pct / 100 AS distribuicao_geral,\n",
+        "  distribuicao_tea_pct / 100   AS distribuicao_tea\n",
+        "FROM instrucao_tea_vs_geral\n",
+        "WHERE nivel_territorial = 'Brasil'\n",
+        "  AND sexo = 'Total'\n",
+        "ORDER BY ordem_instrucao\n"
+      ]
+    },
+    {
+      "name": "ds_curso",
+      "displayName": "Estudantes por curso (Brasil)",
+      "queryLines": [
+        "SELECT\n",
+        "  curso,\n",
+        "  ordem_curso,\n",
+        "  estudantes,\n",
+        "  estudantes_tea,\n",
+        "  pct_tea_entre_estudantes / 100 AS pct_tea_entre_estudantes,\n",
+        "  distribuicao_geral_pct / 100   AS distribuicao_geral,\n",
+        "  distribuicao_tea_pct / 100     AS distribuicao_tea\n",
+        "FROM estudantes_tea_curso\n",
+        "WHERE nivel_territorial = 'Brasil'\n",
+        "ORDER BY ordem_curso\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "panorama",
+      "displayName": "Panorama",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "panorama-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Espectro em Dados · TEA no Censo 2022\n",
+                "\n",
+                "Pela primeira vez, o Censo Demográfico perguntou se a pessoa já recebeu diagnóstico de **Transtorno do Espectro Autista (TEA)** por um profissional de saúde. **Prevalência** = pessoas com diagnóstico ÷ população residente. Use a página **Filtros** para recortar por Região e UF. Fonte: IBGE, SIDRA (tabelas 10145 a 10153)."
+              ]
+            }
+          },
+          "position": {"x": 0, "y": 0, "width": 12, "height": 2}
+        },
+        {
+          "widget": {
+            "name": "kpi-pessoas-tea",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_uf",
+                  "fields": [
+                    {"name": "measure(Pessoas com TEA)", "expression": "MEASURE(`Pessoas com TEA`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {"fieldName": "measure(Pessoas com TEA)", "displayName": "Pessoas com TEA"}
+              },
+              "frame": {"showTitle": true, "title": "Pessoas com diagnóstico de TEA", "showDescription": true, "description": "Total na seleção (Brasil: 2,4 milhões)"}
+            }
+          },
+          "position": {"x": 0, "y": 2, "width": 3, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi-prevalencia",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_uf",
+                  "fields": [
+                    {"name": "measure(Prevalencia)", "expression": "MEASURE(`Prevalencia`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Prevalencia)",
+                  "displayName": "Prevalência",
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Prevalência de TEA", "showDescription": true, "description": "% da população residente"}
+            }
+          },
+          "position": {"x": 3, "y": 2, "width": 3, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi-razao-sexo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_idade_sexo",
+                  "fields": [
+                    {"name": "measure(Razao H/M)", "expression": "MEASURE(`Razao H/M`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Razao H/M)",
+                  "displayName": "Razão homem/mulher",
+                  "format": {"type": "number-plain", "decimalPlaces": {"type": "exact", "places": 2}},
+                  "formatTemplate": "{{ @formatted }}×"
+                }
+              },
+              "frame": {"showTitle": true, "title": "Razão de prevalência homem/mulher", "showDescription": true, "description": "Quantas vezes maior entre homens"}
+            }
+          },
+          "position": {"x": 6, "y": 2, "width": 3, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi-prevalencia-5-9",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_idade_sexo",
+                  "fields": [
+                    {"name": "measure(Prevalencia)", "expression": "MEASURE(`Prevalencia`)"}
+                  ],
+                  "filters": [
+                    {"expression": "`grupo_idade` = '5 a 9 anos'"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Prevalencia)",
+                  "displayName": "Prevalência 5 a 9 anos",
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Prevalência entre 5 e 9 anos", "showDescription": true, "description": "Faixa etária com a maior prevalência"}
+            }
+          },
+          "position": {"x": 9, "y": 2, "width": 3, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "mapa-uf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_uf",
+                  "fields": [
+                    {"name": "latitude", "expression": "`latitude`"},
+                    {"name": "longitude", "expression": "`longitude`"},
+                    {"name": "measure(Prevalencia)", "expression": "MEASURE(`Prevalencia`)"},
+                    {"name": "measure(Pessoas com TEA)", "expression": "MEASURE(`Pessoas com TEA`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "latitude": {"fieldName": "latitude"},
+                  "longitude": {"fieldName": "longitude"}
+                },
+                "color": {
+                  "fieldName": "measure(Prevalencia)",
+                  "displayName": "Prevalência",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {"mode": "custom-sequential", "colors": {"start": "#F0E442", "end": "#D55E00"}}
+                  },
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                },
+                "size": {
+                  "fieldName": "measure(Pessoas com TEA)",
+                  "displayName": "Pessoas com TEA",
+                  "scale": {"type": "quantitative"}
+                }
+              },
+              "mark": {"opacity": 0.85},
+              "frame": {"showTitle": true, "title": "Prevalência por UF", "showDescription": true, "description": "Cor = prevalência (mais vermelho, maior). Tamanho = pessoas com TEA. Bolhas no centro aproximado de cada UF"}
+            }
+          },
+          "position": {"x": 0, "y": 5, "width": 6, "height": 8}
+        },
+        {
+          "widget": {
+            "name": "barra-regiao",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_uf",
+                  "fields": [
+                    {"name": "nome_regiao", "expression": "`nome_regiao`"},
+                    {"name": "measure(Prevalencia)", "expression": "MEASURE(`Prevalencia`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {"fieldName": "nome_regiao", "displayName": "Grande Região", "scale": {"type": "categorical", "sort": {"by": "y-reversed"}}},
+                "y": {
+                  "fieldName": "measure(Prevalencia)",
+                  "displayName": "Prevalência",
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                },
+                "label": {"show": true}
+              },
+              "frame": {"showTitle": true, "title": "Prevalência por Grande Região"}
+            }
+          },
+          "position": {"x": 6, "y": 5, "width": 6, "height": 4}
+        },
+        {
+          "widget": {
+            "name": "barra-porte",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_municipio",
+                  "fields": [
+                    {"name": "porte_municipio", "expression": "`porte_municipio`"},
+                    {"name": "measure(Prevalencia)", "expression": "MEASURE(`Prevalencia`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "porte_municipio",
+                  "displayName": "Porte do município (habitantes)",
+                  "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": ["Até 5 mil", "5 a 20 mil", "20 a 100 mil", "100 a 500 mil", "Mais de 500 mil"]}}
+                },
+                "y": {
+                  "fieldName": "measure(Prevalencia)",
+                  "displayName": "Prevalência",
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                },
+                "label": {"show": true}
+              },
+              "frame": {"showTitle": true, "title": "Prevalência por porte do município", "showDescription": true, "description": "Prevalência agregada (ponderada pela população)"}
+            }
+          },
+          "position": {"x": 6, "y": 9, "width": 6, "height": 4}
+        },
+        {
+          "widget": {
+            "name": "ranking-uf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_uf",
+                  "fields": [
+                    {"name": "sigla_uf", "expression": "`sigla_uf`"},
+                    {"name": "measure(Prevalencia)", "expression": "MEASURE(`Prevalencia`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {"fieldName": "sigla_uf", "displayName": "UF", "scale": {"type": "categorical", "sort": {"by": "y-reversed"}}},
+                "y": {
+                  "fieldName": "measure(Prevalencia)",
+                  "displayName": "Prevalência",
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                }
+              },
+              "annotations": [
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {"dataValue": "0.0118", "dataType": "DOUBLE"},
+                    "label": {"value": "Brasil: 1,18%"},
+                    "color": {"value": "#D55E00"}
+                  }
+                }
+              ],
+              "frame": {"showTitle": true, "title": "Ranking das UFs por prevalência", "showDescription": true, "description": "A linha marca a prevalência do Brasil"}
+            }
+          },
+          "position": {"x": 0, "y": 13, "width": 12, "height": 5}
+        },
+        {
+          "widget": {
+            "name": "municipios-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Municípios\n",
+                "\n",
+                "Em municípios pequenos, poucos casos mudam muito a prevalência: o topo do ranking nacional é dominado por cidades com menos de 20 mil habitantes. Use o filtro de **porte** para comparar municípios de tamanho parecido."
+              ]
+            }
+          },
+          "position": {"x": 0, "y": 18, "width": 8, "height": 2}
+        },
+        {
+          "widget": {
+            "name": "filtro-porte",
+            "queries": [
+              {
+                "name": "q_porte",
+                "query": {
+                  "datasetName": "ds_municipio",
+                  "fields": [
+                    {"name": "porte_municipio", "expression": "`porte_municipio`"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {"fieldName": "porte_municipio", "displayName": "Porte do município", "queryName": "q_porte"}
+                ]
+              },
+              "frame": {"showTitle": true, "title": "Porte do município"}
+            }
+          },
+          "position": {"x": 8, "y": 18, "width": 4, "height": 2}
+        },
+        {
+          "widget": {
+            "name": "tabela-municipios",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_municipio",
+                  "fields": [
+                    {"name": "municipio_uf", "expression": "`municipio_uf`"},
+                    {"name": "nome_regiao", "expression": "`nome_regiao`"},
+                    {"name": "porte_municipio", "expression": "`porte_municipio`"},
+                    {"name": "populacao_residente", "expression": "`populacao_residente`"},
+                    {"name": "populacao_tea", "expression": "`populacao_tea`"},
+                    {"name": "prevalencia", "expression": "`prevalencia`"},
+                    {"name": "rank_nacional", "expression": "`rank_nacional`"},
+                    {"name": "posicao_na_uf", "expression": "`posicao_na_uf`"},
+                    {"name": "rank_no_porte", "expression": "`rank_no_porte`"}
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {"fieldName": "municipio_uf", "displayName": "Município"},
+                  {"fieldName": "nome_regiao", "displayName": "Região"},
+                  {"fieldName": "porte_municipio", "displayName": "Porte"},
+                  {"fieldName": "populacao_residente", "displayName": "População", "format": {"type": "number", "decimalPlaces": {"type": "exact", "places": 0}}},
+                  {"fieldName": "populacao_tea", "displayName": "Pessoas com TEA", "format": {"type": "number", "decimalPlaces": {"type": "exact", "places": 0}}},
+                  {
+                    "fieldName": "prevalencia",
+                    "displayName": "Prevalência",
+                    "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                  },
+                  {"fieldName": "rank_nacional", "displayName": "Posição no Brasil"},
+                  {"fieldName": "posicao_na_uf", "displayName": "Posição na UF"},
+                  {"fieldName": "rank_no_porte", "displayName": "Posição no porte"}
+                ]
+              },
+              "frame": {"showTitle": true, "title": "Municípios ordenados por prevalência", "showDescription": true, "description": "As posições foram calculadas sobre todos os 5.570 municípios e não mudam com os filtros"}
+            }
+          },
+          "position": {"x": 0, "y": 20, "width": 12, "height": 8}
+        }
+      ]
+    },
+    {
+      "name": "perfil",
+      "displayName": "Perfil",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "perfil-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Quem é a população com TEA\n",
+                "\n",
+                "Distribuição por idade, sexo e cor ou raça. Os gráficos respondem aos filtros de Região e UF. Atenção: diferenças entre grupos podem refletir **acesso ao diagnóstico**, e não apenas a ocorrência do transtorno."
+              ]
+            }
+          },
+          "position": {"x": 0, "y": 0, "width": 12, "height": 2}
+        },
+        {
+          "widget": {
+            "name": "piramide-etaria",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_idade_sexo",
+                  "fields": [
+                    {"name": "grupo_idade", "expression": "`grupo_idade`"},
+                    {"name": "sexo", "expression": "`sexo`"},
+                    {"name": "sum(populacao_tea_piramide)", "expression": "SUM(`populacao_tea_piramide`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(populacao_tea_piramide)",
+                  "displayName": "Pessoas com TEA (homens à esquerda, mulheres à direita)",
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number", "abbreviation": "compact", "decimalPlaces": {"type": "max", "places": 0}}
+                },
+                "y": {
+                  "fieldName": "grupo_idade",
+                  "displayName": "Grupo de idade",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {"by": "custom-order", "orderedValues": ["100 anos ou mais", "95 a 99 anos", "90 a 94 anos", "85 a 89 anos", "80 a 84 anos", "75 a 79 anos", "70 a 74 anos", "65 a 69 anos", "60 a 64 anos", "55 a 59 anos", "50 a 54 anos", "45 a 49 anos", "40 a 44 anos", "35 a 39 anos", "30 a 34 anos", "25 a 29 anos", "20 a 24 anos", "15 a 19 anos", "10 a 14 anos", "5 a 9 anos", "0 a 4 anos"]}
+                  }
+                },
+                "color": {
+                  "fieldName": "sexo",
+                  "displayName": "Sexo",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {"value": "Homens", "color": "#0072B2"},
+                      {"value": "Mulheres", "color": "#E69F00"}
+                    ]
+                  }
+                }
+              },
+              "frame": {"showTitle": true, "title": "Pirâmide etária da população com TEA", "showDescription": true, "description": "Homens com valores negativos só para desenhar a pirâmide"}
+            }
+          },
+          "position": {"x": 0, "y": 2, "width": 6, "height": 9}
+        },
+        {
+          "widget": {
+            "name": "prevalencia-idade-sexo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_idade_sexo",
+                  "fields": [
+                    {"name": "grupo_idade", "expression": "`grupo_idade`"},
+                    {"name": "sexo", "expression": "`sexo`"},
+                    {"name": "measure(Prevalencia)", "expression": "MEASURE(`Prevalencia`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "grupo_idade",
+                  "displayName": "Grupo de idade",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {"by": "custom-order", "orderedValues": ["0 a 4 anos", "5 a 9 anos", "10 a 14 anos", "15 a 19 anos", "20 a 24 anos", "25 a 29 anos", "30 a 34 anos", "35 a 39 anos", "40 a 44 anos", "45 a 49 anos", "50 a 54 anos", "55 a 59 anos", "60 a 64 anos", "65 a 69 anos", "70 a 74 anos", "75 a 79 anos", "80 a 84 anos", "85 a 89 anos", "90 a 94 anos", "95 a 99 anos", "100 anos ou mais"]}
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(Prevalencia)",
+                  "displayName": "Prevalência",
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                },
+                "color": {
+                  "fieldName": "sexo",
+                  "displayName": "Sexo",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {"value": "Homens", "color": "#0072B2"},
+                      {"value": "Mulheres", "color": "#E69F00"}
+                    ]
+                  }
+                }
+              },
+              "frame": {"showTitle": true, "title": "Prevalência por idade e sexo", "showDescription": true, "description": "A diferença entre homens e mulheres é grande na infância e quase some na vida adulta"}
+            }
+          },
+          "position": {"x": 6, "y": 2, "width": 6, "height": 9}
+        },
+        {
+          "widget": {
+            "name": "prevalencia-cor-raca",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_cor_raca",
+                  "fields": [
+                    {"name": "cor_raca", "expression": "`cor_raca`"},
+                    {"name": "measure(Prevalencia)", "expression": "MEASURE(`Prevalencia`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {"fieldName": "cor_raca", "displayName": "Cor ou raça", "scale": {"type": "categorical", "sort": {"by": "y-reversed"}}},
+                "y": {
+                  "fieldName": "measure(Prevalencia)",
+                  "displayName": "Prevalência",
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                },
+                "label": {"show": true}
+              },
+              "frame": {"showTitle": true, "title": "Prevalência por cor ou raça"}
+            }
+          },
+          "position": {"x": 0, "y": 11, "width": 6, "height": 6}
+        },
+        {
+          "widget": {
+            "name": "composicao-cor-raca",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_cor_raca",
+                  "fields": [
+                    {"name": "grupo", "expression": "`grupo`"},
+                    {"name": "cor_raca", "expression": "`cor_raca`"},
+                    {"name": "sum(pessoas)", "expression": "SUM(`pessoas`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {"layout": "percent-stack"},
+              "encodings": {
+                "x": {"fieldName": "sum(pessoas)", "displayName": "Participação", "scale": {"type": "quantitative"}},
+                "y": {
+                  "fieldName": "grupo",
+                  "displayName": "Grupo",
+                  "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": ["População geral", "Pessoas com TEA"]}}
+                },
+                "color": {"fieldName": "cor_raca", "displayName": "Cor ou raça", "scale": {"type": "categorical"}},
+                "label": {"show": true}
+              },
+              "frame": {"showTitle": true, "title": "Composição por cor ou raça: população geral × pessoas com TEA", "showDescription": true, "description": "Se as barras fossem iguais, todos os grupos teriam a mesma prevalência"}
+            }
+          },
+          "position": {"x": 6, "y": 11, "width": 6, "height": 6}
+        }
+      ]
+    },
+    {
+      "name": "educacao",
+      "displayName": "Educação",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "educacao-header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Educação: TEA × população geral\n",
+                "\n",
+                "Números do **Brasil**. Esta página **não** responde aos filtros, porque as tabelas trazem só as taxas já calculadas, e não dá para somar taxas de UFs diferentes. A comparação é feita por faixa etária, porque a linha \"Total\" sofre efeito de composição (a população com TEA é mais jovem)."
+              ]
+            }
+          },
+          "position": {"x": 0, "y": 0, "width": 12, "height": 2}
+        },
+        {
+          "widget": {
+            "name": "kpi-escola-6-14",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolarizacao",
+                  "fields": [
+                    {"name": "max(taxa_tea)", "expression": "MAX(`taxa_tea`)"}
+                  ],
+                  "filters": [
+                    {"expression": "`grupo_idade` = '6 a 14 anos'"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(taxa_tea)",
+                  "displayName": "Escolarização 6 a 14 anos (TEA)",
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Frequentam escola: 6 a 14 anos com TEA", "showDescription": true, "description": "População geral: 98,26%"}
+            }
+          },
+          "position": {"x": 0, "y": 2, "width": 4, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi-escola-15-17",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolarizacao",
+                  "fields": [
+                    {"name": "max(taxa_tea)", "expression": "MAX(`taxa_tea`)"}
+                  ],
+                  "filters": [
+                    {"expression": "`grupo_idade` = '15 a 17 anos'"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(taxa_tea)",
+                  "displayName": "Escolarização 15 a 17 anos (TEA)",
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Frequentam escola: 15 a 17 anos com TEA", "showDescription": true, "description": "População geral: 85,25%"}
+            }
+          },
+          "position": {"x": 4, "y": 2, "width": 4, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi-superior-completo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_instrucao",
+                  "fields": [
+                    {"name": "max(distribuicao_tea)", "expression": "MAX(`distribuicao_tea`)"}
+                  ],
+                  "filters": [
+                    {"expression": "`nivel_instrucao` = 'Superior completo'"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(distribuicao_tea)",
+                  "displayName": "Superior completo (TEA, 25+)",
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 2}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Superior completo: adultos (25+) com TEA", "showDescription": true, "description": "População geral: 18,39%"}
+            }
+          },
+          "position": {"x": 8, "y": 2, "width": 4, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "escolarizacao-idade",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_escolarizacao",
+                  "fields": [
+                    {"name": "grupo_idade", "expression": "`grupo_idade`"},
+                    {"name": "max(taxa_geral)", "expression": "MAX(`taxa_geral`)"},
+                    {"name": "max(taxa_tea)", "expression": "MAX(`taxa_tea`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {"layout": "group"},
+              "encodings": {
+                "x": {
+                  "fieldName": "grupo_idade",
+                  "displayName": "Grupo de idade",
+                  "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": ["6 a 14 anos", "15 a 17 anos", "18 a 24 anos", "25 anos ou mais"]}}
+                },
+                "y": {
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 1}},
+                  "fields": [
+                    {"fieldName": "max(taxa_geral)", "displayName": "População geral"},
+                    {"fieldName": "max(taxa_tea)", "displayName": "Pessoas com TEA"}
+                  ]
+                },
+                "label": {"show": true}
+              },
+              "frame": {"showTitle": true, "title": "Taxa de escolarização por idade", "showDescription": true, "description": "% de pessoas que frequentam escola ou creche"}
+            }
+          },
+          "position": {"x": 0, "y": 5, "width": 6, "height": 6}
+        },
+        {
+          "widget": {
+            "name": "instrucao-25-mais",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_instrucao",
+                  "fields": [
+                    {"name": "nivel_instrucao", "expression": "`nivel_instrucao`"},
+                    {"name": "max(distribuicao_geral)", "expression": "MAX(`distribuicao_geral`)"},
+                    {"name": "max(distribuicao_tea)", "expression": "MAX(`distribuicao_tea`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {"layout": "group"},
+              "encodings": {
+                "x": {
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 1}},
+                  "fields": [
+                    {"fieldName": "max(distribuicao_geral)", "displayName": "População geral"},
+                    {"fieldName": "max(distribuicao_tea)", "displayName": "Pessoas com TEA"}
+                  ]
+                },
+                "y": {
+                  "fieldName": "nivel_instrucao",
+                  "displayName": "Nível de instrução",
+                  "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": ["Sem instrução e fundamental incompleto", "Fundamental completo e médio incompleto", "Médio completo e superior incompleto", "Superior completo"]}}
+                },
+                "label": {"show": true}
+              },
+              "frame": {"showTitle": true, "title": "Nível de instrução das pessoas com 25 anos ou mais", "showDescription": true, "description": "Distribuição % dentro de cada grupo"}
+            }
+          },
+          "position": {"x": 6, "y": 5, "width": 6, "height": 6}
+        },
+        {
+          "widget": {
+            "name": "estudantes-curso",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_curso",
+                  "fields": [
+                    {"name": "curso", "expression": "`curso`"},
+                    {"name": "max(distribuicao_geral)", "expression": "MAX(`distribuicao_geral`)"},
+                    {"name": "max(distribuicao_tea)", "expression": "MAX(`distribuicao_tea`)"}
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "mark": {"layout": "group"},
+              "encodings": {
+                "x": {
+                  "scale": {"type": "quantitative"},
+                  "format": {"type": "number-percent", "decimalPlaces": {"type": "exact", "places": 1}},
+                  "fields": [
+                    {"fieldName": "max(distribuicao_geral)", "displayName": "Estudantes em geral"},
+                    {"fieldName": "max(distribuicao_tea)", "displayName": "Estudantes com TEA"}
+                  ]
+                },
+                "y": {
+                  "fieldName": "curso",
+                  "displayName": "Curso",
+                  "scale": {"type": "categorical", "sort": {"by": "custom-order", "orderedValues": ["Creche", "Pré-escolar", "Alfabetização de jovens e adultos", "Regular do ensino fundamental", "Educação de jovens e adultos do ensino fundamental", "Regular do ensino médio", "Educação de jovens e adultos do ensino médio", "Superior de graduação", "Especialização de nível superior (mínimo de 360 horas)", "Mestrado", "Doutorado"]}}
+                }
+              },
+              "frame": {"showTitle": true, "title": "Em que etapa de ensino estão os estudantes", "showDescription": true, "description": "Distribuição % dos estudantes por curso: com TEA × em geral"}
+            }
+          },
+          "position": {"x": 0, "y": 11, "width": 12, "height": 8}
+        }
+      ]
+    },
+    {
+      "name": "filtros",
+      "displayName": "Filtros",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "filtro-regiao",
+            "queries": [
+              {"name": "regiao_uf", "query": {"datasetName": "ds_uf", "fields": [{"name": "nome_regiao", "expression": "`nome_regiao`"}], "disaggregated": false}},
+              {"name": "regiao_municipio", "query": {"datasetName": "ds_municipio", "fields": [{"name": "nome_regiao", "expression": "`nome_regiao`"}], "disaggregated": false}},
+              {"name": "regiao_idade", "query": {"datasetName": "ds_idade_sexo", "fields": [{"name": "nome_regiao", "expression": "`nome_regiao`"}], "disaggregated": false}},
+              {"name": "regiao_cor", "query": {"datasetName": "ds_cor_raca", "fields": [{"name": "nome_regiao", "expression": "`nome_regiao`"}], "disaggregated": false}}
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {"fieldName": "nome_regiao", "displayName": "Região", "queryName": "regiao_uf"},
+                  {"fieldName": "nome_regiao", "displayName": "Região", "queryName": "regiao_municipio"},
+                  {"fieldName": "nome_regiao", "displayName": "Região", "queryName": "regiao_idade"},
+                  {"fieldName": "nome_regiao", "displayName": "Região", "queryName": "regiao_cor"}
+                ]
+              },
+              "frame": {"showTitle": true, "title": "Grande Região"}
+            }
+          },
+          "position": {"x": 0, "y": 0, "width": 4, "height": 2}
+        },
+        {
+          "widget": {
+            "name": "filtro-uf",
+            "queries": [
+              {"name": "uf_uf", "query": {"datasetName": "ds_uf", "fields": [{"name": "sigla_uf", "expression": "`sigla_uf`"}], "disaggregated": false}},
+              {"name": "uf_municipio", "query": {"datasetName": "ds_municipio", "fields": [{"name": "sigla_uf", "expression": "`sigla_uf`"}], "disaggregated": false}},
+              {"name": "uf_idade", "query": {"datasetName": "ds_idade_sexo", "fields": [{"name": "sigla_uf", "expression": "`sigla_uf`"}], "disaggregated": false}},
+              {"name": "uf_cor", "query": {"datasetName": "ds_cor_raca", "fields": [{"name": "sigla_uf", "expression": "`sigla_uf`"}], "disaggregated": false}}
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {"fieldName": "sigla_uf", "displayName": "UF", "queryName": "uf_uf"},
+                  {"fieldName": "sigla_uf", "displayName": "UF", "queryName": "uf_municipio"},
+                  {"fieldName": "sigla_uf", "displayName": "UF", "queryName": "uf_idade"},
+                  {"fieldName": "sigla_uf", "displayName": "UF", "queryName": "uf_cor"}
+                ]
+              },
+              "frame": {"showTitle": true, "title": "UF"}
+            }
+          },
+          "position": {"x": 0, "y": 2, "width": 4, "height": 2}
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {"light": "#F7F9FB", "dark": "#1F272D"},
+      "widgetBackgroundColor": {"light": "#FFFFFF", "dark": "#11171C"},
+      "widgetBorderColor": {"light": "#FFFFFF", "dark": "#11171C"},
+      "fontColor": {"light": "#11171C", "dark": "#E8ECF0"},
+      "selectionColor": {"light": "#2272B4", "dark": "#8ACAFF"},
+      "visualizationColors": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442"],
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 10
+    }
+  }
+}
