@@ -559,7 +559,7 @@ FROM pivotado;
 -- MAGIC %md
 -- MAGIC ## 6. Documentação com `COMMENT ON`
 -- MAGIC
--- MAGIC Comentários aparecem no **Catalog Explorer**, no `DESCRIBE TABLE` e no `information_schema`. Além disso, são lidos pelo **Genie** e pelo **assistente de IA** para entender o que cada coluna significa. Bons comentários = respostas melhores em linguagem natural (Etapa 8).
+-- MAGIC Comentários aparecem no **Catalog Explorer**, no `DESCRIBE TABLE` e no `information_schema`. Além disso, são lidos pelo **Genie** e pelo **assistente de IA** para entender o que cada coluna significa. Bons comentários = respostas melhores em linguagem natural.
 -- MAGIC
 -- MAGIC Duas sintaxes equivalentes para coluna:
 -- MAGIC ```sql

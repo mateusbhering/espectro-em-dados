@@ -2,7 +2,7 @@
 -- MAGIC %md
 -- MAGIC # 03 · Gold — tabelas analíticas
 -- MAGIC
--- MAGIC A Gold responde **perguntas de negócio**. Cada tabela é pensada para um uso: um gráfico do dashboard, uma pergunta no Genie, um achado do README.
+-- MAGIC A Gold responde **perguntas de negócio**. Cada tabela é pensada para um uso: um gráfico do dashboard ou um achado do README.
 -- MAGIC
 -- MAGIC | Tabela | Pergunta que responde |
 -- MAGIC |---|---|
@@ -521,7 +521,7 @@ QUALIFY s.curso <> 'Total';            -- este precisa vir DEPOIS da janela
 -- MAGIC %md
 -- MAGIC ## 8. KPIs do Brasil (1 linha)
 -- MAGIC
--- MAGIC Uma tabela de uma linha só com os números de destaque. Alimenta os contadores do dashboard e responde perguntas diretas no Genie.
+-- MAGIC Uma tabela de uma linha só com os números de destaque. Alimenta os contadores (KPIs) do dashboard.
 -- MAGIC
 -- MAGIC Funções novas:
 -- MAGIC - **`max_by(x, y)` / `min_by(x, y)`**: devolvem o valor de `x` na linha em que `y` é máximo ou mínimo. Exemplo: "qual UF tem a maior prevalência?" sem precisar de `ORDER BY ... LIMIT 1`.
@@ -565,7 +565,7 @@ WHERE r.nivel_territorial = 'Brasil';
 
 -- MAGIC %md
 -- MAGIC ## 9. Documentação das colunas (`COMMENT ON`)
--- MAGIC Na Gold isso importa ainda mais: são estas tabelas que o **Genie** vai ler para responder perguntas. Cada comentário diz **o que é**, **a unidade** e **como usar** (ex.: "filtre por nivel_territorial").
+-- MAGIC Na Gold isso importa ainda mais: são estas tabelas que o **dashboard** consome, e que ferramentas de IA como o **Genie** leem para entender os dados. Cada comentário diz **o que é**, **a unidade** e **como usar** (ex.: "filtre por nivel_territorial").
 -- MAGIC
 -- MAGIC > O comentário da tabela foi definido no próprio `CREATE ... COMMENT '...' AS`. Já os de coluna precisam de `COMMENT ON` depois, porque o `CREATE OR REPLACE TABLE ... AS SELECT` não aceita lista de colunas.
 
@@ -893,6 +893,6 @@ ORDER BY ordem_porte;
 
 -- MAGIC %md
 -- MAGIC ## ✅ Fim da Gold
--- MAGIC 11 tabelas analíticas documentadas, prontas para o **dashboard** (Etapa 7) e o **Genie** (Etapa 8).
+-- MAGIC 11 tabelas analíticas documentadas, prontas para o **dashboard** (Etapa 7) e para os achados do **README** (Etapa 8).
 -- MAGIC
 -- MAGIC Próximo notebook: **04_delta.sql** (DESCRIBE HISTORY, time travel e RESTORE).
