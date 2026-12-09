@@ -8,6 +8,7 @@
 ![Delta Lake](https://img.shields.io/badge/Delta%20Lake-tabelas-00ADD4)
 ![Python](https://img.shields.io/badge/Python-extra%C3%A7%C3%A3o-3776AB?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-em%20andamento-f59e0b)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
 <p align="center">
   <img src="docs/img/arquitetura.svg" alt="Arquitetura do projeto Espectro em Dados: APIs do IBGE, extração em Python, Volume no Unity Catalog, camadas Bronze, Silver e Gold, e próximas etapas" width="100%">
@@ -492,4 +493,4 @@ Os notebooks estão no formato *source* do Databricks (`-- Databricks notebook s
 
 ---
 
-<sub>Dados: IBGE, Censo Demográfico 2022 (dados públicos). Projeto de estudo e portfólio, sem vínculo com o IBGE ou com a Databricks.</sub>
+<sub>Código sob a [licença MIT](LICENSE). Dados: IBGE, Censo Demográfico 2022 (dados públicos). Projeto de estudo e portfólio, sem vínculo com o IBGE ou com a Databricks.</sub>
