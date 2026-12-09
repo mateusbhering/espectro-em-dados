@@ -360,6 +360,22 @@ Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebo
 6. **Cor ou raça** (A5): o índice de representatividade (participação entre pessoas com TEA ÷ participação na população) vai de **1,06** (branca) a **0,77** (indígena), com preta em 0,90. Essas diferenças podem refletir desigualdade de **acesso ao diagnóstico**, e não apenas a ocorrência do transtorno.
 7. **Escolarização** (A6): entre 6 e 14 anos, **94,36%** das pessoas com TEA frequentam escola, contra **98,26%** na população geral. A distância é maior entre 15 e 17 anos (77,28% contra 85,25%) e se inverte a partir dos 18 anos (30,41% contra 27,68%). Na linha "Total", as pessoas com TEA parecem estudar mais (36,85% contra 24,34%), mas isso é **efeito de composição**: a população com TEA é mais jovem, e jovens frequentam mais a escola.
 8. **Instrução** (A7): entre adultos de 25 anos ou mais com TEA, **46,05%** estão em "sem instrução e fundamental incompleto", contra **35,24%** na população geral. Com superior completo, são 15,69% contra 18,39%.
+9. **Diferença entre os sexos ao longo da idade** (A4): a queda da prevalência com a idade é quase toda **masculina**. Entre homens, ela vai de **3,77%** (5 a 9 anos) para cerca de **0,9%** nos adultos. Entre mulheres, fica entre **0,7% e 1,3%** em todas as faixas. Por isso, a razão homem/mulher cai de **2,95** (5 a 9 anos) para **1,47** (20 a 24) e **1,14** (35 a 39), e oscila em torno de **1** a partir dos 40 anos. O padrão coincide com o que a literatura descreve:
+   - Uma meta-análise com 54 estudos estimou a razão homem/mulher em cerca de **3:1**, e não 4:1. Ela foi menor nos estudos que rastreiam toda a população do que nos que contam só os casos já diagnosticados, sinal de que parte das meninas autistas não chega ao diagnóstico ([Loomes, Hull e Mandy, 2017](#referências)).
+   - Numa amostra holandesa de 2.275 pessoas, as mulheres foram identificadas **mais tarde** que os homens em alguns subtipos de TEA ([Begeer et al., 2013](#referências)).
+   - Uma revisão sistemática apontou as barreiras ao diagnóstico de meninas: comportamentos compensatórios (*camouflaging*), a visão do autismo como condição "masculina" e o viés de profissionais ([Lockwood Estrin et al., 2021](#referências)).
+   - No Reino Unido, entre 1998 e 2018, os diagnósticos cresceram mais rápido justamente entre **mulheres e adultos**, grupos que antes raramente eram avaliados ([Russell et al., 2022](#referências)).
+   - Um estudo que acompanhou **2,7 milhões** de nascidos na Suécia mostrou que os meninos são diagnosticados mais na infância, mas as meninas "alcançam" os meninos na adolescência, e a razão chega perto de **1:1 aos 20 anos** ([Fyfe et al., 2026](#referências)).
+
+   **O Censo não prova que mulheres são diagnosticadas mais tarde.** Ele não informa a idade do diagnóstico e mostra gerações diferentes numa única foto. A razão perto de 1 nos adultos é compatível com diagnóstico tardio nas mulheres, mas também com um **efeito de geração**: os adultos de hoje, homens e mulheres, cresceram numa época em que o TEA quase não era diagnosticado. O estudo sueco, que acompanha as mesmas pessoas ao longo do tempo, é o que sustenta a primeira explicação.
+
+### Referências
+
+- Begeer, S. et al. (2013). Sex differences in the timing of identification among children and adults with autism spectrum disorders. *Journal of Autism and Developmental Disorders*, 43. [doi:10.1007/s10803-012-1656-z](https://doi.org/10.1007/s10803-012-1656-z)
+- Fyfe, C. et al. (2026). Time trends in the male to female ratio for autism incidence: population based, prospectively collected, birth cohort study. *The BMJ*, 392, e084164. [doi:10.1136/bmj-2025-084164](https://doi.org/10.1136/bmj-2025-084164)
+- Lockwood Estrin, G. et al. (2021). Barriers to autism spectrum disorder diagnosis for young women and girls: a systematic review. *Review Journal of Autism and Developmental Disorders*, 8(4), 454–470. [doi:10.1007/s40489-020-00225-8](https://doi.org/10.1007/s40489-020-00225-8)
+- Loomes, R., Hull, L. e Mandy, W. P. L. (2017). What is the male-to-female ratio in autism spectrum disorder? A systematic review and meta-analysis. *Journal of the American Academy of Child & Adolescent Psychiatry*, 56(6). [PubMed 28545751](https://pubmed.ncbi.nlm.nih.gov/28545751/)
+- Russell, G. et al. (2022). Time trends in autism diagnosis over 20 years: a UK population-based cohort study. *Journal of Child Psychology and Psychiatry*, 63(6), 674–682. [doi:10.1111/jcpp.13505](https://doi.org/10.1111/jcpp.13505)
 
 ---
 
@@ -383,6 +399,7 @@ Testes automatizados em SQL nos notebooks Silver e Gold:
 
 - **Diagnóstico autodeclarado.** O Censo pergunta se a pessoa já foi **diagnosticada** com autismo por profissional de saúde. Ele mede diagnóstico declarado, não a ocorrência real do TEA. Diferenças entre grupos podem refletir **acesso ao diagnóstico**.
 - **Resultados preliminares da amostra.** Os números de TEA são **estimativas** de uma amostra expandida e podem ser revisados pelo IBGE. Em **municípios pequenos**, a incerteza é maior.
+- **Sem idade do diagnóstico.** O Censo informa a idade atual da pessoa, não a idade em que ela foi diagnosticada. Diferenças entre faixas etárias misturam o efeito da idade com o da geração.
 - **Sem série histórica.** A pergunta sobre autismo apareceu pela primeira vez em 2022. Não há como comparar com censos anteriores.
 - **Somas não fecham exatamente.** As estimativas são arredondadas em cada recorte (ex.: homens + mulheres pode diferir do total em ±1).
 - **Efeito de composição.** A população com TEA é mais jovem que a geral. Comparações agregadas (ex.: taxa de escolarização "Total") podem enganar; compare dentro da mesma faixa etária.
