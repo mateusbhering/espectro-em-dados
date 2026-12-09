@@ -193,7 +193,7 @@ flowchart LR
 - **Window functions**: `RANK`, `DENSE_RANK`, `ROW_NUMBER` (com desempate determinístico), `NTILE`, `PERCENT_RANK`, `SUM() OVER` e `MAX() OVER` para participações.
 - `try_divide`, `max_by`/`min_by`, `QUALIFY`, `UNION ALL`, subconsultas escalares.
 - Ranking de municípios **por porte populacional**, para comparações justas.
-- Dez consultas (A1 a A10) que sustentam os [principais achados](#principais-achados).
+- Doze consultas (A1 a A12) que sustentam os [principais achados](#principais-achados).
 
 ### 5. Delta na prática
 
@@ -350,7 +350,7 @@ Dois terços dos estudantes com TEA (**66,8%**) estão no ensino fundamental reg
 
 ## Principais achados
 
-Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebooks/03_gold.sql)** que o comprova (A1 a A10).
+Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebooks/03_gold.sql)** que o comprova (A1 a A12).
 
 1. **Panorama nacional** (A1): **2.405.337** pessoas declararam diagnóstico de TEA, o que corresponde a **1,18%** da população residente (203,1 milhões).
 2. **Sexo** (A1, A4): a prevalência é de **1,46%** entre homens e **0,92%** entre mulheres, uma razão de **1,59**. A razão é muito maior na infância (**2,95** entre 5 e 9 anos) e fica perto de **1** a partir dos 40 anos.
@@ -386,15 +386,49 @@ Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebo
     - Na Dinamarca, o risco de diagnóstico cresce com o grau de urbanização, o diagnóstico acontece mais cedo nas áreas urbanas, e crianças que se mudam para áreas mais urbanas após o nascimento também têm risco maior. Os autores interpretam esse último resultado como sinal de que fatores de **identificação** e de acesso a serviços contribuem para a diferença ([Lauritsen et al., 2014](#referências)).
 
     **O Censo não prova que a diferença seja só de acesso.** O porte do município também acompanha renda, escolaridade e outros fatores, e o próprio estudo dinamarquês não descarta que parte da associação com a urbanização seja real (por exemplo, por fatores ambientais). Os dados mostram a associação, não a causa.
+11. **Cor ou raça dentro do mesmo porte** (A11): depois do achado 10, era preciso testar se a menor prevalência entre pessoas pretas e indígenas vem só de onde elas moram. A tabela compara cada grupo com a população branca **dentro da mesma faixa de porte** (razão = prevalência do grupo ÷ prevalência da população branca):
+
+    | Grupo | Brasil | Até 20 mil | 20 a 100 mil | Mais de 100 mil |
+    |---|---|---|---|---|
+    | Branca | 1,26% (1,00) | 0,89% (1,00) | 1,15% (1,00) | 1,39% (1,00) |
+    | Parda | 1,15% (0,91) | 0,85% (0,96) | 1,04% (0,90) | 1,30% (0,94) |
+    | Preta | 1,06% (0,85) | 0,80% (0,89) | 0,97% (0,84) | 1,16% (0,83) |
+    | Indígena | 0,91% (0,73) | 0,78% (0,87) | 0,85% (0,74) | 1,21% (0,87) |
+
+    - **Pessoas pretas:** a razão dentro das faixas (0,83 a 0,89) é igual à nacional (0,85). A diferença **não** é efeito de composição e até aumenta um pouco nas cidades grandes, onde há mais oferta de diagnóstico.
+    - **Indígenas:** uma **parte** da diferença é geográfica. Eles são 1,3% da população dos municípios com até 20 mil habitantes e 0,2% dos com mais de 100 mil, e a razão sobe de 0,73 (Brasil) para cerca de 0,8 dentro das faixas. Mas a diferença continua grande mesmo nas cidades grandes.
+    - **Pessoas pardas:** a diferença é menor e também se mantém dentro das faixas.
+
+    O padrão é compatível com **desigualdade de acesso ao diagnóstico** que não se resume à geografia: morar numa cidade grande não basta se o acesso aos serviços dentro dela também é desigual. A literatura descreve situações parecidas:
+    - Nos Estados Unidos, entre crianças de 8 anos que cumpriam os critérios de TEA em registros médicos e escolares, crianças pretas e hispânicas tinham **menos chance** que as brancas de ter o diagnóstico registrado ([Mandell et al., 2009](#referências)). Num estudo com 584 crianças afro-americanas, o diagnóstico veio em média perto dos **5 anos e meio**, anos depois das primeiras preocupações dos pais ([Constantino et al., 2020](#referências)).
+    - Na Austrália, uma revisão concluiu que a prevalência entre indígenas e não indígenas parece semelhante, mas que parte das pessoas indígenas com TEA fica sem diagnóstico ou recebe um diagnóstico errado ([Bailey e Arciuli, 2020](#referências)).
+    - A diferença pode mudar com o tempo. Nos Estados Unidos, a prevalência entre crianças pretas, hispânicas e asiáticas de 8 anos passou a ser **maior** que entre as brancas em 2020, invertendo o padrão histórico. O CDC interpreta essa mudança como sinal de mais conscientização e acesso nessas comunidades ([Maenner et al., 2023](#referências)).
+
+    **O Censo não mede a causa da diferença.** Cor ou raça acompanha renda e escolaridade, que o recorte por porte não controla. Grupos pequenos em algumas faixas (indígenas nas cidades grandes, amarelos em geral) têm estimativas menos precisas, por isso a população amarela fica fora da tabela.
+12. **A razão homem/mulher não muda com o porte** (A12): a prevalência sobe com o porte para os dois sexos quase na mesma proporção, e a razão fica perto de **1,6** em todas as faixas:
+
+    | Porte | Homens | Mulheres | Razão |
+    |---|---|---|---|
+    | Até 5 mil | 0,93% | 0,58% | 1,61 |
+    | 5 a 20 mil | 1,08% | 0,68% | 1,58 |
+    | 20 a 100 mil | 1,32% | 0,84% | 1,58 |
+    | 100 a 500 mil | 1,59% | 0,94% | 1,68 |
+    | Mais de 500 mil | 1,72% | 1,11% | 1,55 |
+
+    Se a diferença entre os sexos viesse só da falta de acesso, as cidades grandes deveriam ter razões mais próximas de 1. Não é o que acontece. Uma interpretação possível é que mais acesso aumenta os diagnósticos em geral, mas não corrige o viés de sexo, que estaria nos critérios e na forma de avaliar: o camuflamento e a visão do autismo como condição "masculina" descritos por [Lockwood Estrin et al. (2021)](#referências) existem também onde há especialistas. É uma **hipótese**: não encontramos estudos que testem diretamente a razão entre os sexos por grau de urbanização, e o Censo não traz idade por município para verificar se as meninas são diagnosticadas mais tarde nas cidades grandes.
 
 ### Referências
 
 - Antezana, L. et al. (2017). Rural trends in diagnosis and services for autism spectrum disorder. *Frontiers in Psychology*, 8, 590. [doi:10.3389/fpsyg.2017.00590](https://doi.org/10.3389/fpsyg.2017.00590)
+- Bailey, B. e Arciuli, J. (2020). Indigenous Australians with autism: a scoping review. *Autism*, 24(5), 1031–1046. [doi:10.1177/1362361319894829](https://doi.org/10.1177/1362361319894829)
 - Begeer, S. et al. (2013). Sex differences in the timing of identification among children and adults with autism spectrum disorders. *Journal of Autism and Developmental Disorders*, 43. [doi:10.1007/s10803-012-1656-z](https://doi.org/10.1007/s10803-012-1656-z)
+- Constantino, J. N. et al. (2020). Timing of the diagnosis of autism in African American children. *Pediatrics*, 146(3), e20193629. [doi:10.1542/peds.2019-3629](https://doi.org/10.1542/peds.2019-3629)
 - Fyfe, C. et al. (2026). Time trends in the male to female ratio for autism incidence: population based, prospectively collected, birth cohort study. *The BMJ*, 392, e084164. [doi:10.1136/bmj-2025-084164](https://doi.org/10.1136/bmj-2025-084164)
 - Lauritsen, M. B. et al. (2014). Urbanicity and autism spectrum disorders. *Journal of Autism and Developmental Disorders*, 44. [doi:10.1007/s10803-013-1875-y](https://doi.org/10.1007/s10803-013-1875-y)
 - Lockwood Estrin, G. et al. (2021). Barriers to autism spectrum disorder diagnosis for young women and girls: a systematic review. *Review Journal of Autism and Developmental Disorders*, 8(4), 454–470. [doi:10.1007/s40489-020-00225-8](https://doi.org/10.1007/s40489-020-00225-8)
 - Loomes, R., Hull, L. e Mandy, W. P. L. (2017). What is the male-to-female ratio in autism spectrum disorder? A systematic review and meta-analysis. *Journal of the American Academy of Child & Adolescent Psychiatry*, 56(6). [PubMed 28545751](https://pubmed.ncbi.nlm.nih.gov/28545751/)
+- Maenner, M. J. et al. (2023). Prevalence and characteristics of autism spectrum disorder among children aged 8 years — Autism and Developmental Disabilities Monitoring Network, 11 sites, United States, 2020. *MMWR Surveillance Summaries*, 72(SS-2). [CDC](https://www.cdc.gov/mmwr/volumes/72/ss/ss7202a1.htm)
+- Mandell, D. S. et al. (2009). Racial/ethnic disparities in the identification of children with autism spectrum disorders. *American Journal of Public Health*, 99(3), 493–498. [doi:10.2105/AJPH.2007.131243](https://doi.org/10.2105/AJPH.2007.131243)
 - Mandell, D. S., Novak, M. M. e Zubritsky, C. D. (2005). Factors associated with age of diagnosis among children with autism spectrum disorders. *Pediatrics*, 116(6). [PubMed 16322174](https://pubmed.ncbi.nlm.nih.gov/16322174/)
 - Russell, G. et al. (2022). Time trends in autism diagnosis over 20 years: a UK population-based cohort study. *Journal of Child Psychology and Psychiatry*, 63(6), 674–682. [doi:10.1111/jcpp.13505](https://doi.org/10.1111/jcpp.13505)
 
