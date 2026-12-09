@@ -104,7 +104,7 @@ flowchart LR
     GLD --> DASH
     GLD --> README
 
-    DELTA["⏱️ Delta · Etapa 5<br/>history · time travel · restore"] -.-> SLV
+    SLV -- "clone → espectro.lab" --> DELTA["⏱️ Delta · Etapa 5<br/>history · time travel<br/>restore · clone"]
     GOV["🔐 Governança · Etapa 6<br/>tags · views · grants"] -.-> GLD
 
     classDef bronze fill:#7a4a24,stroke:#e09a5b,color:#fff
@@ -114,7 +114,9 @@ flowchart LR
     class BRZ bronze
     class SLV silver
     class GLD gold
-    class DASH,DELTA,GOV plan
+    classDef delta fill:#0e4f5c,stroke:#00ADD4,color:#fff
+    class DELTA delta
+    class DASH,GOV plan
 ```
 
 | Camada | Papel | Princípio |
@@ -133,7 +135,7 @@ flowchart LR
 | 2 | Bronze | [`notebooks/01_bronze.sql`](notebooks/01_bronze.sql) | ✅ Concluída |
 | 3 | Silver | [`notebooks/02_silver.sql`](notebooks/02_silver.sql) | ✅ Concluída |
 | 4 | Gold | [`notebooks/03_gold.sql`](notebooks/03_gold.sql) | ✅ Concluída |
-| 5 | Delta na prática | `notebooks/04_delta.sql` | ⏳ Planejada |
+| 5 | Delta na prática | [`notebooks/04_delta.sql`](notebooks/04_delta.sql) | ✅ Concluída |
 | 6 | Governança | `notebooks/05_governanca.sql` | ⏳ Planejada |
 | 7 | AI/BI Dashboard | `dashboard/` | ⏳ Planejada |
 | 8 | README de portfólio | este arquivo | 🚧 Em andamento |
@@ -188,6 +190,26 @@ flowchart LR
 - `try_divide`, `max_by`/`min_by`, `QUALIFY`, `UNION ALL`, subconsultas escalares.
 - Ranking de municípios **por porte populacional**, para comparações justas.
 - Nove consultas (A1 a A9) que sustentam os [principais achados](#principais-achados).
+
+### 5. Delta na prática
+
+- Laboratório isolado: `DEEP CLONE` da `silver.pop_tea_municipio_sexo` no schema `espectro.lab`. Nenhuma tabela do pipeline é alterada.
+- Erros simulados (`UPDATE` em MG, `DELETE` de um sexo inteiro, `INSERT` de linha de teste), investigados com `DESCRIBE HISTORY` (`operationParameters`, `operationMetrics`) e **time travel** (`VERSION AS OF`, `@v`, `TIMESTAMP AS OF`).
+- `EXCEPT` entre versões para achar exatamente as linhas que entraram e saíram.
+- Duas formas de recuperar dados:
+
+  | | Time travel + `MERGE INTO` | `RESTORE TABLE` |
+  |---|---|---|
+  | Alcance | Só as linhas escolhidas | A tabela inteira |
+  | Quando usar | Houve escritas corretas depois do erro | Tudo depois do erro pode ser descartado |
+  | Histórico | Nova versão (`MERGE`) | Nova versão (`RESTORE`); as versões antigas continuam lá |
+
+- `DEEP CLONE` vs `SHALLOW CLONE`: o deep copiou os arquivos (1 arquivo, ~148 KB), o shallow copiou **0**. Apagar dados no clone não afetou a origem.
+- `VACUUM ... DRY RUN` e as retenções (`deletedFileRetentionDuration` 7 dias, `logRetentionDuration` 30 dias), que limitam o time travel.
+- Comportamentos descobertos na prática, no serverless:
+  - **Auto compaction:** o Databricks rodou `OPTIMIZE` sozinho (`auto: true`) depois do `UPDATE` e do `DELETE`, ocupando números de versão, mesmo com `delta.autoOptimize.autoCompact = false`. Lição: **conferir o histórico antes de usar um número de versão**.
+  - **Deletion vectors:** o `DELETE` de 5.570 linhas não reescreveu nenhum arquivo; as linhas foram apenas marcadas como apagadas.
+  - `TIMESTAMP AS OF` não aceita variáveis e falha com um horário posterior à última versão.
 
 ---
 
@@ -294,7 +316,7 @@ espectro-em-dados/
 │   ├── 01_bronze.sql             # Etapa 2
 │   ├── 02_silver.sql             # Etapa 3
 │   ├── 03_gold.sql               # Etapa 4
-│   ├── 04_delta.sql              # Etapa 5 (planejada)
+│   ├── 04_delta.sql              # Etapa 5
 │   └── 05_governanca.sql         # Etapa 6 (planejada)
 ├── dashboard/                    # Etapa 7 (planejada)
 ├── docs/img/
@@ -318,7 +340,7 @@ Os notebooks estão no formato *source* do Databricks (`-- Databricks notebook s
 | SQL UDFs | Silver |
 | Documentação: `COMMENT ON`, `information_schema`, PK/FK informativas | Silver, Gold |
 | Qualidade de dados e boas práticas analíticas | Silver, Gold |
-| Time travel, `RESTORE`, `CLONE` | Etapa 5 |
+| Time travel, `RESTORE`, `CLONE`, `MERGE INTO`, `VACUUM` | Etapa 5 |
 | Governança: tags, views, dynamic views, `GRANT` | Etapa 6 |
 | AI/BI Dashboards: datasets, visualizações, filtros | Etapa 7 |
 
@@ -335,13 +357,15 @@ Os notebooks estão no formato *source* do Databricks (`-- Databricks notebook s
 - **Ordem de execução do SQL** explica por que o `WHERE` não filtra window functions, e quando usar `QUALIFY` ou uma CTE.
 - **Universo vs amostra:** totais do universo fecham exatamente; estimativas da amostra têm arredondamento e incerteza, maior em recortes pequenos.
 - **A escolha do JOIN é uma decisão analítica**, não só técnica (ex.: incluir ou não um município sem dados).
-- `[Acrescente o que você aprendeu nas etapas 5 a 7.]`
+- **Time travel é rede de segurança, não backup.** `RESTORE` não apaga o histórico, mas o `VACUUM` apaga os arquivos que tornam as versões antigas consultáveis.
+- **Nunca assuma o número de uma versão.** A plataforma pode inserir versões por conta própria (`OPTIMIZE` automático); o `DESCRIBE HISTORY` é a fonte da verdade.
+- `[Acrescente o que você aprendeu nas etapas 6 e 7.]`
 
 ---
 
 ## Próximos passos
 
-- [ ] **Etapa 5: Delta na prática.** `DESCRIBE HISTORY`, time travel (`VERSION AS OF` / `TIMESTAMP AS OF`), `RESTORE` e `CLONE` (deep vs shallow) numa cópia de uma tabela Silver.
+- [x] **Etapa 5: Delta na prática.** `DESCRIBE HISTORY`, time travel (`VERSION AS OF` / `TIMESTAMP AS OF`), `RESTORE` e `CLONE` (deep vs shallow) numa cópia de uma tabela Silver.
 - [ ] **Etapa 6: Governança.** Tags do Unity Catalog, view agregada para compartilhamento, dynamic view com `is_account_group_member()` e exemplos de `GRANT`/`SHOW GRANTS`.
 - [ ] **Etapa 7: AI/BI Dashboard.** Especificação, passo a passo na interface e páginas *Panorama* (KPIs, mapa por UF, ranking), *Perfil* (pirâmide etária, sexo, cor ou raça) e *Educação*.
 - [ ] **Etapa 8: README.** Preencher os achados, adicionar prints do dashboard e finalizar "O que aprendi".
