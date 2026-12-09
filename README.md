@@ -193,7 +193,7 @@ flowchart LR
 - **Window functions**: `RANK`, `DENSE_RANK`, `ROW_NUMBER` (com desempate determinístico), `NTILE`, `PERCENT_RANK`, `SUM() OVER` e `MAX() OVER` para participações.
 - `try_divide`, `max_by`/`min_by`, `QUALIFY`, `UNION ALL`, subconsultas escalares.
 - Ranking de municípios **por porte populacional**, para comparações justas.
-- Nove consultas (A1 a A9) que sustentam os [principais achados](#principais-achados).
+- Dez consultas (A1 a A10) que sustentam os [principais achados](#principais-achados).
 
 ### 5. Delta na prática
 
@@ -350,7 +350,7 @@ Dois terços dos estudantes com TEA (**66,8%**) estão no ensino fundamental reg
 
 ## Principais achados
 
-Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebooks/03_gold.sql)** que o comprova (A1 a A9).
+Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebooks/03_gold.sql)** que o comprova (A1 a A10).
 
 1. **Panorama nacional** (A1): **2.405.337** pessoas declararam diagnóstico de TEA, o que corresponde a **1,18%** da população residente (203,1 milhões).
 2. **Sexo** (A1, A4): a prevalência é de **1,46%** entre homens e **0,92%** entre mulheres, uma razão de **1,59**. A razão é muito maior na infância (**2,95** entre 5 e 9 anos) e fica perto de **1** a partir dos 40 anos.
@@ -368,13 +368,34 @@ Cada achado indica a consulta da **seção 11 do notebook [`03_gold.sql`](notebo
    - Um estudo que acompanhou **2,7 milhões** de nascidos na Suécia mostrou que os meninos são diagnosticados mais na infância, mas as meninas "alcançam" os meninos na adolescência, e a razão chega perto de **1:1 aos 20 anos** ([Fyfe et al., 2026](#referências)).
 
    **O Censo não prova que mulheres são diagnosticadas mais tarde.** Ele não informa a idade do diagnóstico e mostra gerações diferentes numa única foto. A razão perto de 1 nos adultos é compatível com diagnóstico tardio nas mulheres, mas também com um **efeito de geração**: os adultos de hoje, homens e mulheres, cresceram numa época em que o TEA quase não era diagnosticado. O estudo sueco, que acompanha as mesmas pessoas ao longo do tempo, é o que sustenta a primeira explicação.
+10. **Porte do município, mais que região** (A9, A10): a prevalência sobe de **0,76%** nos municípios com até 5 mil habitantes para **1,40%** nos com mais de 500 mil. Entre as regiões, a variação é bem menor (de 1,10% a 1,23%). Cruzando região e porte, o padrão por porte se repete em **todas** as regiões:
+
+    | Região | Total | Até 20 mil | 20 a 100 mil | Mais de 100 mil | População em municípios com mais de 100 mil |
+    |---|---|---|---|---|---|
+    | Norte | 1,16% | 0,91% | 0,99% | 1,36% | 50% |
+    | Nordeste | 1,16% | 0,87% | 1,09% | 1,37% | 42% |
+    | Sudeste | 1,23% | 0,86% | 1,09% | 1,32% | 70% |
+    | Sul | 1,16% | 0,84% | 1,09% | 1,34% | 50% |
+    | Centro-Oeste | 1,10% | 0,85% | 1,01% | 1,20% | 61% |
+
+    Na mesma faixa de porte, as regiões são parecidas: cerca de 0,85% nos municípios pequenos e cerca de 1,35% nos grandes. A prevalência de uma região é uma mistura dessas faixas, e as misturas acabam ficando próximas. O Sudeste lidera não porque suas cidades tenham prevalência maior (nos municípios grandes, ele fica abaixo do Norte e do Nordeste), mas porque **70%** da sua população vive em municípios com mais de 100 mil habitantes. É um **efeito de composição**.
+
+    A explicação mais provável para o gradiente por porte é o **acesso ao diagnóstico**. O Censo mede quem *já foi diagnosticado*, e o diagnóstico depende de neurologistas, psiquiatras e equipes multiprofissionais, que se concentram nas cidades maiores. A literatura descreve o mesmo padrão:
+    - Nos Estados Unidos, crianças de áreas rurais receberam o diagnóstico em média **0,4 ano mais tarde** que as de áreas urbanas, e famílias de renda mais baixa também tiveram diagnóstico mais tardio ([Mandell, Novak e Zubritsky, 2005](#referências)).
+    - Uma revisão sobre áreas rurais aponta a distância até os serviços, a menor oferta de especialistas e fatores culturais como causas de atraso no rastreio e no diagnóstico. Ela também cita levantamentos em que a prevalência rural e a urbana são parecidas (0,9% e 1,0%) e sugere que taxas urbanas maiores em amostras clínicas podem refletir a concentração de recursos ([Antezana et al., 2017](#referências)).
+    - Na Dinamarca, o risco de diagnóstico cresce com o grau de urbanização, o diagnóstico acontece mais cedo nas áreas urbanas, e crianças que se mudam para áreas mais urbanas após o nascimento também têm risco maior. Os autores interpretam esse último resultado como sinal de que fatores de **identificação** e de acesso a serviços contribuem para a diferença ([Lauritsen et al., 2014](#referências)).
+
+    **O Censo não prova que a diferença seja só de acesso.** O porte do município também acompanha renda, escolaridade e outros fatores, e o próprio estudo dinamarquês não descarta que parte da associação com a urbanização seja real (por exemplo, por fatores ambientais). Os dados mostram a associação, não a causa.
 
 ### Referências
 
+- Antezana, L. et al. (2017). Rural trends in diagnosis and services for autism spectrum disorder. *Frontiers in Psychology*, 8, 590. [doi:10.3389/fpsyg.2017.00590](https://doi.org/10.3389/fpsyg.2017.00590)
 - Begeer, S. et al. (2013). Sex differences in the timing of identification among children and adults with autism spectrum disorders. *Journal of Autism and Developmental Disorders*, 43. [doi:10.1007/s10803-012-1656-z](https://doi.org/10.1007/s10803-012-1656-z)
 - Fyfe, C. et al. (2026). Time trends in the male to female ratio for autism incidence: population based, prospectively collected, birth cohort study. *The BMJ*, 392, e084164. [doi:10.1136/bmj-2025-084164](https://doi.org/10.1136/bmj-2025-084164)
+- Lauritsen, M. B. et al. (2014). Urbanicity and autism spectrum disorders. *Journal of Autism and Developmental Disorders*, 44. [doi:10.1007/s10803-013-1875-y](https://doi.org/10.1007/s10803-013-1875-y)
 - Lockwood Estrin, G. et al. (2021). Barriers to autism spectrum disorder diagnosis for young women and girls: a systematic review. *Review Journal of Autism and Developmental Disorders*, 8(4), 454–470. [doi:10.1007/s40489-020-00225-8](https://doi.org/10.1007/s40489-020-00225-8)
 - Loomes, R., Hull, L. e Mandy, W. P. L. (2017). What is the male-to-female ratio in autism spectrum disorder? A systematic review and meta-analysis. *Journal of the American Academy of Child & Adolescent Psychiatry*, 56(6). [PubMed 28545751](https://pubmed.ncbi.nlm.nih.gov/28545751/)
+- Mandell, D. S., Novak, M. M. e Zubritsky, C. D. (2005). Factors associated with age of diagnosis among children with autism spectrum disorders. *Pediatrics*, 116(6). [PubMed 16322174](https://pubmed.ncbi.nlm.nih.gov/16322174/)
 - Russell, G. et al. (2022). Time trends in autism diagnosis over 20 years: a UK population-based cohort study. *Journal of Child Psychology and Psychiatry*, 63(6), 674–682. [doi:10.1111/jcpp.13505](https://doi.org/10.1111/jcpp.13505)
 
 ---
